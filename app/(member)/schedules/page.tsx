@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { DojoContact } from "@/lib/dojo-contact";
 import { dojoGroupKey, dojoGroupName } from "@/lib/dojo-groups";
 import DojoLogo from "@/components/dojo-logo";
+import ClassLogo from "@/components/class-logo";
 import ScheduleInstructor from "@/components/schedule-instructor";
 import CompactRecord from "@/components/compact-record";
 
@@ -252,16 +253,16 @@ export default function SchedulesPage() {
               key={category.id}
               className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/60"
             >
-              <div className="border-b border-neutral-800 px-5 py-4">
-                {view === "dojo" && <DojoLogo name={category.title} className="mb-2" />}
-                <h2 className="text-xl font-semibold text-white">{view === "dojo" && category.filterIds.length === 1
+              <div className="flex items-center gap-3 border-b border-neutral-800 px-5 py-4">
+                {view === "dojo" ? <DojoLogo name={category.title} /> : <ClassLogo name={category.title} />}
+                <h2 className="min-w-0 break-words text-xl font-semibold text-white">{view === "dojo" && category.filterIds.length === 1
                   ? <Link className="underline text-sky-300" href={`/dojos?dojo=${encodeURIComponent(category.filterIds[0])}`}>{category.classId ? category.label : category.title}</Link>
                   : category.title}</h2>
               </div>
 
               <div className="divide-y divide-neutral-800">
                 {category.rows.map((row) => (
-                  <CompactRecord alwaysCollapsible summary={<>{DAY_NAMES[row.day_of_week]} · {formatTime(row.start_time)} – {formatTime(row.finish_time)}</>} detail={view === "class" ? row.dojo_name : row.class_name} key={row.schedule_id} className="space-y-3 px-5 py-4">
+                  <CompactRecord alwaysCollapsible summary={<>{DAY_NAMES[row.day_of_week]} · {formatTime(row.start_time)} – {formatTime(row.finish_time)}</>} detail={view === "class" ? row.dojo_name : <span className="flex items-center gap-2"><ClassLogo name={row.class_name} compact /><span className="min-w-0 break-words">{row.class_name}</span></span>} key={row.schedule_id} className="space-y-3 px-5 py-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       {view === "class" && <DojoLogo name={row.dojo_name} />}
                       <div>

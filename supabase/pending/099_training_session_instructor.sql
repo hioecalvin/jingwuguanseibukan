@@ -12,11 +12,13 @@ begin
  if training_date is null or not isfinite(training_date) then raise exception using errcode='22023',message='Training date required';end if;
  select array_agg(distinct s.instructor_id) into candidates from public.regular_class_schedules s
  join public.profiles p on p.id=s.instructor_id and p.account_status::text='active' and p.date_of_passing is null
+ and not exists(select from member_status_private.state ms where ms.member_id=p.id and ms.status<>'active')
  where s.dojo_id=target_dojo_id and s.is_active and s.day_of_week=extract(dow from training_date);
  if cardinality(candidates)=1 then primary_id:=candidates[1];end if;
  return jsonb_build_object('primary_instructor_id',primary_id,'instructors',coalesce((
  select jsonb_agg(jsonb_build_object('id',p.id,'name',p.full_name,'member_id',p.registration_number) order by p.full_name,p.id)
- from public.profiles p where p.account_status::text='active' and p.date_of_passing is null),'[]'::jsonb));
+ from public.profiles p where p.account_status::text='active' and p.date_of_passing is null
+ and not exists(select from member_status_private.state ms where ms.member_id=p.id and ms.status<>'active')),'[]'::jsonb));
 end$$;
 
 -- Clone the installed attendance writer and retain all later validation and locks.
@@ -33,10 +35,14 @@ begin
  if cardinality(string_to_array(definition,marker))<>2 then raise exception 'Review changed training audit writer';end if;
  definition:=replace(definition,marker,$addition$
  -- Same global training writer lock; lock/recheck identity before recording it.
+ -- The administrative-status writer locks this profile before its private state.
+ -- Read that state only after acquiring the profile lock so a waiting save sees
+ -- an inactive/terminated decision committed while it was waiting.
  perform p.id from public.profiles p where p.id=target_instructor_id for share;
  if target_instructor_id is null or (not (old.instructor_id is not distinct from target_instructor_id and old.session_date=training_date)
  and not exists(select from public.profiles p where p.id=target_instructor_id
-   and p.account_status::text='active' and p.date_of_passing is null)) then
+   and p.account_status::text='active' and p.date_of_passing is null
+ and not exists(select from member_status_private.state ms where ms.member_id=p.id and ms.status<>'active'))) then
   raise exception using errcode='22023',message='Select an active living member as instructor';
  end if;
  update training_private.sessions s set instructor_id=target_instructor_id,
