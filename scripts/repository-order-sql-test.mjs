@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync,spawn} from 'node:child_process';
 import {mkdtempSync,readFileSync,writeFileSync,openSync,closeSync} from 'node:fs';
-import {join,resolve} from 'node:path';
+import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createServer} from 'node:net';
 const bin='C:/Users/hioec/.codex/.chatgpt-projects/g-p-6a82d9108974819182fef42ef83189ba/tools/postgresql-17.11/pgsql/bin';
