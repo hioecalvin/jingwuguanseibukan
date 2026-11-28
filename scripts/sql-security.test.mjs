@@ -232,6 +232,7 @@ test("browser ACL migration is explicit, policy-backed, and covers application R
   // Browser RPCs added after the destructive migration-018 reset must be
   // granted explicitly by their own immutable follow-up migration.
   const laterAllowedNames = new Set([
+    "reorder_repository_content", // 101: complete-tier, uploader-scoped atomic ordering.
     "get_dated_assessment_candidates", // 097: authenticated Super Admin, assessment-date age policy.
     "get_membership_current_rank_date", // 072/074: own membership or scoped administration.
     "get_class_instructor_appointments", "set_class_instructor_appointment", "get_manageable_training_scopes",
@@ -291,6 +292,9 @@ test("browser ACL migration is explicit, policy-backed, and covers application R
     "get_settlement_eligible_payment_details",
   ]);
   const startingGradeSql = fs.readFileSync(path.join(process.cwd(), "supabase/pending/097_aikido_starting_assessment_age.sql"), "utf8");
+  const orderSql = fs.readFileSync("supabase/pending/101_repository_content_order.sql", "utf8");
+  assert.match(orderSql, /grant execute on function public\.reorder_repository_content\(uuid,uuid,uuid,uuid\[\],jsonb\) to authenticated/i);
+  assert.match(orderSql, /revoke all on function public\.reorder_repository_content\(uuid,uuid,uuid,uuid\[\],jsonb\) from public,anon,authenticated,service_role/i);
   const rankDateSql = fs.readFileSync('supabase/pending/072_member_source_dates.sql','utf8');
   assert.match(rankDateSql, /grant execute on function public\.get_membership_current_rank_date\(uuid\) to authenticated/i);
   assert.match(startingGradeSql, /grant execute on function public\.get_dated_assessment_candidates\(uuid,uuid,date\) to authenticated/i);

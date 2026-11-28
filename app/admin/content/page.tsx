@@ -1,6 +1,7 @@
 "use client";
 
 import CompactRecord from "@/components/compact-record";
+import RepositoryContentOrder from "@/components/repository-content-order";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -221,7 +222,24 @@ export default function AdminContentPage() {
         item.class_id === selectedClassId &&
         item.rank_id === selectedRankId &&
         item.sub_rank_id === selectedTierId
-    );
+    ).sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id));
+
+  async function saveOrder(ids: string[], expected: Record<string, number>) {
+    if (processing) throw new Error("Wait for the current change to finish.");
+    setProcessing(true);
+    try {
+      const { error } = await supabase.rpc("reorder_repository_content", {
+        target_class: selectedClassId, target_rank: selectedRankId,
+        target_sub_rank: selectedTierId, ordered_ids: ids, expected_order: expected,
+      });
+      if (error) throw new Error(error.code === "40001"
+        ? "This tier changed while you were arranging it. Reload the page and try again."
+        : "Order could not be saved. Check your access and reload this tier before retrying.");
+      const positions = new Map(ids.map((id, index) => [id, index + 1]));
+      setContent(current => current.map(item => positions.has(item.id) ? { ...item, sort_order: positions.get(item.id)! } : item));
+      if (editingId && positions.has(editingId)) setSortOrder(positions.get(editingId)!);
+    } finally { setProcessing(false); }
+  }
 
   useEffect(() => {
     if (!selectedClassId) {
@@ -973,6 +991,8 @@ export default function AdminContentPage() {
         {/* EXISTING CONTENT */}
 
         <section className="mt-8">
+
+          {selectedTierId && <RepositoryContentOrder key={`${selectedClassId}:${selectedRankId}:${selectedTierId}`} items={filteredContent} disabled={processing} onSave={saveOrder} />}
 
           <div>
 

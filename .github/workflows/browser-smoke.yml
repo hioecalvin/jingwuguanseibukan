@@ -74,6 +74,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Repository ordering desktop and touch acceptance
+        if: matrix.engine == 'chromium'
+        run: node scripts/repository-order-browser-test.mjs
       # This command always builds with fixed placeholders. No repository secrets,
       # production URL, storage state or authenticated account is passed to it.
       - run: npm run test:browser -- ${{ matrix.projects }}
