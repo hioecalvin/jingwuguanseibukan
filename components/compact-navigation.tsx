@@ -5,10 +5,9 @@ import { useId, useState } from "react";
 import type { NavigationItem } from "@/lib/navigation";
 
 const groups = [
-  { label: "Members", paths: ["/admin/members", "/directory", "/admin/applications", "/admin/member-claims", "/admin/enrollment-requests", "/admin/break-request", "/admin/transfers", "/admin/archive", "/admin/member-ids"] },
+  { label: "Members", paths: ["/admin/members", "/directory", "/admin/applications", "/admin/member-claims", "/admin/enrollment-requests", "/admin/break-request", "/admin/transfers", "/admin/archive", "/admin/member-ids", "/admin/reports"] },
   { label: "Training", paths: ["/calendar", "/schedules", "/dojos", "/admin/instructors", "/admin/training-sessions", "/admin/schedules", "/admin/assessments", "/assessment-history", "/admin/certificates"] },
   { label: "Library", paths: ["/repository", "/repository/upload", "/admin/repository-uploaders", "/admin/tiers"] },
-  { label: "Finance", paths: ["/subscription", "/admin/payments", "/admin/subscriptions", "/admin/settlements", "/admin/reports"] },
   { label: "Organisation", paths: ["/admin/classes", "/admin/dojos", "/admin/ranks", "/admin/dojo-migrations"] },
   { label: "Updates", paths: ["/notifications", "/admin/announcements", "/admin/events"] },
 ];

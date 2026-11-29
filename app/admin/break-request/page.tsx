@@ -41,16 +41,6 @@ type BreakRequest = {
 
   rejection_reason: string | null;
   applied_at: string | null;
-
-  billing_month: string;
-
-  charge_id: string | null;
-  charge_amount: number | null;
-  charge_currency: string | null;
-  charge_status: string | null;
-
-  amount_paid: number;
-  payment_state: string;
 };
 
 type ReviewResult = {
@@ -59,7 +49,6 @@ type ReviewResult = {
   activation_type?: string;
   effective_from?: string;
   membership_id?: string;
-  current_month_paid?: boolean;
 };
 
 export default function BreakRequestsPage() {
@@ -181,38 +170,6 @@ export default function BreakRequestsPage() {
     );
   }
 
-  function formatMoney(
-    amount: number | null,
-    currency: string | null
-  ) {
-    if (
-      amount === null ||
-      amount === undefined
-    ) {
-      return "-";
-    }
-
-    const currencyCode =
-      currency || "IDR";
-
-    try {
-      return new Intl.NumberFormat(
-        "id-ID",
-        {
-          style: "currency",
-          currency:
-            currencyCode,
-          maximumFractionDigits:
-            currencyCode === "IDR"
-              ? 0
-              : 2,
-        }
-      ).format(amount);
-    } catch {
-      return `${currencyCode} ${amount.toLocaleString()}`;
-    }
-  }
-
   function membershipStatusLabel(
     status: string
   ) {
@@ -247,59 +204,6 @@ export default function BreakRequestsPage() {
     }
 
     return "border-amber-900 bg-amber-950/30 text-amber-300";
-  }
-
-  function paymentStateClass(
-    state: string
-  ) {
-    if (state === "paid") {
-      return "border-green-900 bg-green-950/30 text-green-300";
-    }
-
-    if (
-      state ===
-      "partially_paid"
-    ) {
-      return "border-orange-900 bg-orange-950/30 text-orange-300";
-    }
-
-    if (state === "waived") {
-      return "border-sky-900 bg-sky-950/30 text-sky-300";
-    }
-
-    if (state === "cancelled") {
-      return "border-neutral-700 bg-neutral-800 text-neutral-400";
-    }
-
-    if (state === "no_charge") {
-      return "border-neutral-700 bg-neutral-800 text-neutral-400";
-    }
-
-    return "border-red-900 bg-red-950/30 text-red-300";
-  }
-
-  function paymentStateLabel(
-    state: string
-  ) {
-    if (
-      state ===
-      "partially_paid"
-    ) {
-      return "Payment Recorded";
-    }
-
-    if (
-      state ===
-      "no_charge"
-    ) {
-      return "No Charge";
-    }
-
-    return state
-      .replaceAll("_", " ")
-      .replace(/\b\w/g, (character) =>
-        character.toUpperCase()
-      );
   }
 
   /*
@@ -372,25 +276,9 @@ export default function BreakRequestsPage() {
   async function approveRequest(
     request: BreakRequest
   ) {
-    let confirmationMessage =
-      `Approve Break request for ${request.member_name} — ${request.class_name}?`;
-
-    if (
-      request.payment_state ===
-        "paid" ||
-      request.payment_state ===
-        "partially_paid"
-    ) {
-      confirmationMessage +=
-        "\n\nA payment already exists for this month. Break 1 will start next month.";
-    } else {
-      confirmationMessage +=
-        "\n\nThere is no official payment for this month. Break 1 will start immediately and the current unpaid charge will be waived.";
-    }
-
     const confirmed =
       window.confirm(
-        confirmationMessage
+        `Approve Break request for ${request.member_name} — ${request.class_name}?`
       );
 
     if (!confirmed) {
@@ -612,7 +500,7 @@ export default function BreakRequestsPage() {
         </h1>
 
         <p className="mt-2 max-w-3xl text-sm leading-6 text-neutral-400">
-          Review Member Break requests by class. Paid months remain active until the next month, while unpaid months can enter Break 1 immediately.
+          Review Member Break requests by class and record the approved membership status and effective date.
         </p>
       </header>
 
@@ -788,52 +676,14 @@ export default function BreakRequestsPage() {
                           request.membership_status
                         )}
                       </span>
-
-                      <span
-                        className={[
-                          "rounded-full border px-3 py-1 text-xs font-semibold",
-                          paymentStateClass(
-                            request.payment_state
-                          ),
-                        ].join(
-                          " "
-                        )}
-                      >
-                        {paymentStateLabel(
-                          request.payment_state
-                        )}
-                      </span>
                     </div>
                   </div>
 
-                  <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                  <div className="mt-6">
                     <InfoCard
                       label="Requested"
                       value={formatDateTime(
                         request.requested_at
-                      )}
-                    />
-
-                    <InfoCard
-                      label="Billing Month"
-                      value={formatDate(
-                        request.billing_month
-                      )}
-                    />
-
-                    <InfoCard
-                      label="Current Charge"
-                      value={formatMoney(
-                        request.charge_amount,
-                        request.charge_currency
-                      )}
-                    />
-
-                    <InfoCard
-                      label="Amount Paid"
-                      value={formatMoney(
-                        request.amount_paid,
-                        request.charge_currency
                       )}
                     />
                   </div>
@@ -907,18 +757,9 @@ export default function BreakRequestsPage() {
                           What happens if approved?
                         </p>
 
-                        {request.payment_state ===
-                          "paid" ||
-                        request.payment_state ===
-                          "partially_paid" ? (
-                          <p className="mt-2 text-sm leading-6 text-sky-300">
-                            An official payment already exists for this month. The Member remains Active for the rest of this month and Break 1 begins next month.
-                          </p>
-                        ) : (
-                          <p className="mt-2 text-sm leading-6 text-amber-300">
-                            No official payment exists for this month. The current unpaid charge will be waived and Break 1 begins immediately.
-                          </p>
-                        )}
+                        <p className="mt-2 text-sm leading-6 text-neutral-300">
+                          The approved Break status and effective date will be recorded for this membership.
+                        </p>
                       </div>
 
                       <div className="mt-5 flex flex-wrap gap-3">

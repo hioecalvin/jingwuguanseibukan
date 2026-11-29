@@ -38,18 +38,13 @@ const adminSchedulesBundle = await bundleFixture('admin-schedules.tsx', 'admin-s
 const adminAssessmentsBundle = await bundleFixture('admin-assessments.tsx', 'admin-assessments-supabase.ts');
 const adminMemorialBundle = await bundleFixture('admin-memorial.tsx', 'supabase.ts');
 const adminLastTrainingBundle = await bundleFixture('admin-last-training.tsx', 'admin-last-training-supabase.ts');
-const adminDirectPaymentBundle = await bundleFixture('admin-direct-payment.tsx', 'admin-direct-payment-supabase.ts');
-const adminPaymentReviewBundle = await bundleFixture('admin-payment-review.tsx', 'admin-payment-review-supabase.ts');
-const adminSettlementsBundle = await bundleFixture('admin-settlements.tsx', 'admin-settlements-supabase.ts');
 const profileContactBundle = await bundleFixture('profile-contact.tsx', 'profile-contact-supabase.ts');
-const advancePaymentsBundle = await bundleFixture('advance-payments.tsx', 'advance-payments-supabase.ts');
 const assets = new Map([
   ['/dojo-contacts-fixture.js', { type: 'text/javascript', data: dojoContactsBundle.outputFiles[0].contents }],
   ['/instructor-appointments-fixture.js', { type: 'text/javascript', data: instructorAppointmentsBundle.outputFiles[0].contents }],
   ['/personal-details-fixture.js', { type: 'text/javascript', data: personalDetailsBundle.outputFiles[0].contents }],
   ['/training-sessions-fixture.js', { type: 'text/javascript', data: trainingSessionsBundle.outputFiles[0].contents }],
   ['/assessment-history-fixture.js', { type: 'text/javascript', data: assessmentHistoryBundle.outputFiles[0].contents }],
-  ['/advance-payments-fixture.js', { type: 'text/javascript', data: advancePaymentsBundle.outputFiles[0].contents }],
   ['/directory-fixture.js', { type: 'text/javascript', data: directoryBundle.outputFiles[0].contents }],
   ['/dashboard-fixture.js', { type: 'text/javascript', data: dashboardBundle.outputFiles[0].contents }],
   ['/fixture.js', { type: 'text/javascript', data: navigationBundle.outputFiles[0].contents }],
@@ -59,9 +54,6 @@ const assets = new Map([
   ['/admin-assessments-fixture.js', { type: 'text/javascript', data: adminAssessmentsBundle.outputFiles[0].contents }],
   ['/admin-memorial-fixture.js', { type: 'text/javascript', data: adminMemorialBundle.outputFiles[0].contents }],
   ['/admin-last-training-fixture.js', { type: 'text/javascript', data: adminLastTrainingBundle.outputFiles[0].contents }],
-  ['/admin-direct-payment-fixture.js', { type: 'text/javascript', data: adminDirectPaymentBundle.outputFiles[0].contents }],
-  ['/admin-payment-review-fixture.js', { type: 'text/javascript', data: adminPaymentReviewBundle.outputFiles[0].contents }],
-  ['/admin-settlements-fixture.js', { type: 'text/javascript', data: adminSettlementsBundle.outputFiles[0].contents }],
   ['/profile-contact-fixture.js', { type: 'text/javascript', data: profileContactBundle.outputFiles[0].contents }],
 ]);
 function collectCss(directory) {
@@ -77,7 +69,6 @@ function fixtureHtml(pathname) {
   if (pathname === '/dojo-contacts') return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dojo contacts fixture</title>${cssLinks}</head><body class="bg-neutral-950 text-neutral-100"><div id="fixture-root"></div><script src="/dojo-contacts-fixture.js"></script></body></html>`;
   if (pathname === '/instructor-appointments') return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instructor appointments</title>${cssLinks}</head><body class="bg-neutral-950 text-neutral-100"><div id="fixture-root"></div><script src="/instructor-appointments-fixture.js"></script></body></html>`;
   if (pathname === '/assessment-history-fixture') return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assessment history fixture</title>${cssLinks}</head><body class="bg-neutral-950 text-neutral-100"><div id="fixture-root"></div><script src="/assessment-history-fixture.js"></script></body></html>`;
-  if (pathname === '/advance-payments') return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Advance payments fixture</title>${cssLinks}</head><body class="bg-neutral-950 text-neutral-100"><div id="fixture-root"></div><script src="/advance-payments-fixture.js"></script></body></html>`;
   if (pathname === '/directory-fixture') return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Directory fixture</title>${cssLinks}</head><body class="bg-neutral-950 text-neutral-100"><div id="fixture-root"></div><script src="/directory-fixture.js"></script></body></html>`;
   if (pathname === '/dashboard-fixture') return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard fixture</title>${cssLinks}</head><body class="bg-neutral-950 text-neutral-100"><div id="fixture-root"></div><script src="/dashboard-fixture.js"></script></body></html>`;
   const enrollment = pathname === '/enrollment';
@@ -85,13 +76,10 @@ function fixtureHtml(pathname) {
   const adminAssessments = pathname === '/admin-assessments';
   const adminMemorial = pathname === '/admin-memorial';
   const adminLastTraining = pathname === '/admin-last-training';
-  const adminDirectPayment = pathname === '/admin-direct-payment';
-  const adminPaymentReview = pathname === '/admin-payment-review';
-  const adminSettlements = pathname === '/admin-settlements';
   const profileContact = pathname === '/profile-contact';
   const adminExports = pathname.startsWith('/admin-') && !adminSchedules && !adminAssessments && !adminMemorial && !adminLastTraining && !adminDirectPayment && !adminPaymentReview && !adminSettlements;
-  const title = enrollment ? 'Pending approval workflow fixture' : adminSchedules ? 'Schedule mutation workflow fixture' : adminAssessments ? 'Assessment mutation workflow fixture' : adminMemorial ? 'Memorial workflow fixture' : adminLastTraining ? 'Last training workflow fixture' : adminDirectPayment ? 'Direct payment workflow fixture' : adminPaymentReview ? 'Payment review workflow fixture' : adminSettlements ? 'Settlement workflow fixture' : profileContact ? 'Contact self-service fixture' : adminExports ? 'Admin export workflow fixture' : 'Navigation component fixture';
-  const script = ['/personal-details','/claim-lists','/emergency-contact'].includes(pathname) ? '/personal-details-fixture.js' : pathname === '/training-sessions' ? '/training-sessions-fixture.js' : enrollment ? '/enrollment-fixture.js' : adminSchedules ? '/admin-schedules-fixture.js' : adminAssessments ? '/admin-assessments-fixture.js' : adminMemorial ? '/admin-memorial-fixture.js' : adminLastTraining ? '/admin-last-training-fixture.js' : adminDirectPayment ? '/admin-direct-payment-fixture.js' : adminPaymentReview ? '/admin-payment-review-fixture.js' : adminSettlements ? '/admin-settlements-fixture.js' : profileContact ? '/profile-contact-fixture.js' : adminExports ? '/admin-exports-fixture.js' : '/fixture.js';
+  const title = enrollment ? 'Pending approval workflow fixture' : adminSchedules ? 'Schedule mutation workflow fixture' : adminAssessments ? 'Assessment mutation workflow fixture' : adminMemorial ? 'Memorial workflow fixture' : adminLastTraining ? 'Last training workflow fixture' : profileContact ? 'Contact self-service fixture' : adminExports ? 'Admin export workflow fixture' : 'Navigation component fixture';
+  const script = ['/personal-details','/claim-lists','/emergency-contact'].includes(pathname) ? '/personal-details-fixture.js' : pathname === '/training-sessions' ? '/training-sessions-fixture.js' : enrollment ? '/enrollment-fixture.js' : adminSchedules ? '/admin-schedules-fixture.js' : adminAssessments ? '/admin-assessments-fixture.js' : adminMemorial ? '/admin-memorial-fixture.js' : adminLastTraining ? '/admin-last-training-fixture.js' : profileContact ? '/profile-contact-fixture.js' : adminExports ? '/admin-exports-fixture.js' : '/fixture.js';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${cssLinks}</head><body class="bg-neutral-950 text-neutral-100"><div id="fixture-root"></div><script src="${script}"></script></body></html>`;
 }
 const handler = (req, res) => {

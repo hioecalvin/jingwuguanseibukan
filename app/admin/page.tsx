@@ -361,28 +361,6 @@ export default function AdminDashboardPage() {
 
       {
         title:
-          "Subscriptions",
-
-        description:
-          "Manage subscription charges, payment confirmations and Member rates.",
-
-        href:
-          "/admin/subscriptions",
-      },
-
-      {
-        title:
-          "Settlements",
-
-        description:
-          "Review dojo settlement shares and payment allocations.",
-
-        href:
-          "/admin/settlements",
-      },
-
-      {
-        title:
           "Ranks",
 
         description:
@@ -857,7 +835,7 @@ export default function AdminDashboardPage() {
        * MANAGEMENT
        */}
 
-      <CompactRecord summary={<>Management</>} detail={`${managementCards.length} tools · members, schedules & payments`} as="section"
+      <CompactRecord summary={<>Management</>} detail={`${managementCards.length} tools · members, schedules & records`} as="section"
         className="
           mt-10
         "

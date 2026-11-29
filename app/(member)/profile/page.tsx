@@ -2231,9 +2231,8 @@ export default function ProfilePage() {
                               </p>
 
                               <p className="mt-1 text-sm text-neutral-400">
-                                Your current month has already
-                                been paid, so this membership
-                                remains Active until the
+                                This membership remains
+                                Active until the
                                 scheduled date.
                               </p>
                             </div>
@@ -2247,9 +2246,7 @@ export default function ProfilePage() {
                             </p>
 
                             <p className="mt-2 text-sm text-neutral-300">
-                              Subscription billing is paused
-                              for this class while you are
-                              on Break.
+                              You are on Break from this class.
                             </p>
                           </div>
                         )}
@@ -2263,8 +2260,6 @@ export default function ProfilePage() {
 
                             <p className="mt-2 text-sm text-neutral-300">
                               This is the second Break period.
-                              Subscription billing remains
-                              paused.
                             </p>
                           </div>
                         )}
@@ -2283,9 +2278,9 @@ export default function ProfilePage() {
 
                               <p className="mt-2 text-sm leading-6 text-neutral-400">
                                 Your request will be reviewed
-                                by an Admin. If the current
-                                month is already paid, your
-                                Break will begin next month.
+                                by an Admin. Your approved
+                                Break start date will appear
+                                on this profile.
                               </p>
 
                               <label className="mt-4 block text-sm font-medium">

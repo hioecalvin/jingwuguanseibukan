@@ -905,7 +905,7 @@ export default function HomePage() {
        * QUICK ACTIONS
        */}
 
-      <CompactRecord summary={<>Quick Access</>} detail={canRecordTraining ? "Training sessions, repository, calendar & more" : "Repository, calendar, subscription & inbox"} as="section" defaultExpanded
+      <CompactRecord summary={<>Quick Access</>} detail={canRecordTraining ? "Training sessions, repository, calendar & more" : "Repository, calendar & inbox"} as="section" defaultExpanded
         className="
           mt-8
         "
@@ -963,21 +963,9 @@ export default function HomePage() {
           />
 
           <QuickAction
-            title="Subscription"
-            eyebrow="Payments"
-            description="View charges and submit payment confirmations."
-            action="Open Subscription"
-            onClick={() =>
-              router.push(
-                "/subscription"
-              )
-            }
-          />
-
-          <QuickAction
             title="Notifications"
             eyebrow="Inbox"
-            description="View payment, event and account notifications."
+            description="View event, enrollment and account notifications."
             action="Open Notifications"
             onClick={() =>
               router.push(
@@ -1721,8 +1709,7 @@ export default function HomePage() {
                   "
                 >
                   Manage Members,
-                  grading, subscriptions,
-                  settlements, events,
+                  grading, events,
                   certificates, content
                   and other administrative
                   tools.

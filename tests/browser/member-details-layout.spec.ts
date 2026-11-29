@@ -14,7 +14,7 @@ test('rank progression cannot use the direct tier promotion control', async ({ p
   expect(calls).toEqual([]);
 });
 
-test('Member list opens contacts, rank, subscription history and records through the Member ID', async ({ page }, testInfo) => {
+test('Member list opens contacts, rank and official records without financial data', async ({ page }, testInfo) => {
   await page.goto(`${NAV_ORIGIN}/admin-last-training?promotion=1`);
   const member = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Fixture Member', exact: true }) });
   const row = member.locator('.member-list-row');
@@ -30,13 +30,9 @@ test('Member list opens contacts, rank, subscription history and records through
   await expect(member.getByRole('button', { name: 'Contact Details', exact: true })).toHaveAttribute('aria-expanded', 'true');
   await expect(member.getByText(/^Email:\s*member@example.test$/)).toBeVisible();
   await expect(member.getByText('Fixture Assessor', { exact: true })).toBeVisible();
-  await expect(member.getByText('Paid 2026-12-02 · IDR 100,000 · FIXTURE-PAID', { exact: true })).toBeVisible();
+  await expect(member.getByRole('button', { name: 'Subscription History', exact: true })).toHaveCount(0);
+  await expect(member.getByRole('button', { name: 'Subscription & Payment', exact: true })).toHaveCount(0);
   await expect(member.getByRole('button', { name: 'Export Official Member PDF', exact: true })).toBeVisible();
-  await member.getByRole('button', { name: 'Older', exact: true }).click();
-  await expect(member.getByText('Page 2', { exact: true })).toBeVisible();
-  await expect(member.getByRole('button', { name: 'Older', exact: true })).toBeDisabled();
-  await member.getByRole('button', { name: 'Newer', exact: true }).click();
-  await expect(member.getByText('FIXTURE-PAID', { exact: false })).toBeVisible();
   await member.getByRole('button', { name: 'Update Training Session', exact: true }).click();
   const correction = member.getByLabel('Correct or backdate the session');
   await correction.fill('2026-09-10');
@@ -46,7 +42,8 @@ test('Member list opens contacts, rank, subscription history and records through
   await expect(correction).toHaveValue('2026-09-10');
   await expect(member.locator('.member-overview')).toContainText('01/08/2026');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(member.getByText('FIXTURE-PAID', { exact: false })).toBeVisible();
+  await expect(member.getByText('FIXTURE-PAID', { exact: false })).toHaveCount(0);
+  expect(await page.evaluate(() => window.__lastTrainingFixture.historyQueries)).toEqual([]);
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
@@ -75,18 +72,13 @@ test('Selected membership status preserves confirmation and retry', async ({ pag
   expect(calls.map(call => call.name)).toEqual(['record_membership_break', 'return_membership_active', 'set_membership_inactive', 'set_membership_inactive']);
 });
 
-test('Deceased row prevents status/promotion changes and subscription read failures can retry', async ({ page }) => {
+test('Deceased row prevents status/promotion changes without querying financial history', async ({ page }) => {
   await page.goto(`${NAV_ORIGIN}/admin-last-training?promotion=1&deceased=1`);
   await page.getByRole('button', { name: openId, exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Enrollment status for Fixture Member' })).toBeDisabled();
   await expect(page.getByRole('combobox', { name: 'Enrollment status for Fixture Member' })).toContainText('Deceased');
   await expect(page.getByRole('button', { name: 'Promote Tier', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: openId, exact: true }).click();
-  await page.evaluate(() => { (window as Window & { __lastTrainingFixture: { failNextHistory: boolean } }).__lastTrainingFixture.failNextHistory = true; });
-  await page.getByRole('button', { name: openId, exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Subscription history could not be loaded.');
-  await page.getByRole('button', { name: 'Retry subscription history', exact: true }).click();
-  await expect(page.getByText('FIXTURE-PAID', { exact: false })).toBeVisible();
+  expect(await page.evaluate(() => window.__lastTrainingFixture.historyQueries)).toEqual([]);
 });
 
 test('one JS ID groups class rows and sorting keeps them together',async({page})=>{
@@ -110,7 +102,7 @@ test('one JS ID groups class rows and sorting keeps them together',async({page})
  await expect(member.locator('.member-overview')).toContainText('4th Kyu');
  await expect(member.getByRole('combobox',{name:'Enrollment status for Fixture Member'})).toHaveValue('inactive');
  const queries=await page.evaluate(()=>window.__lastTrainingFixture.historyQueries);
- expect(queries.some(query=>query.filters.membership_id==='fixture-karate')).toBe(true);
+ expect(queries).toEqual([]);
  await member.getByRole('button',{name:'View Details: Aikido at Fixture Dojo for Fixture Member',exact:true}).click();
  await expect(member.locator('.member-overview')).toContainText('5th Kyu');
  await expect(member.getByRole('combobox',{name:'Enrollment status for Fixture Member'})).toHaveValue('active');

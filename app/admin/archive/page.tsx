@@ -276,11 +276,9 @@ export default function DocumentArchivePage() {
 
 
     setDocuments(
-      (
-        data ??
-        []
-      ) as
-        DocumentArchiveRow[]
+      ((data ?? []) as DocumentArchiveRow[]).filter(
+        (document) => document.document_group !== "finance"
+      )
     );
 
 
@@ -710,14 +708,6 @@ export default function DocumentArchivePage() {
       "certificate"
     ) {
       return "border-purple-800 bg-purple-950/30 text-purple-300";
-    }
-
-
-    if (
-      value ===
-      "finance"
-    ) {
-      return "border-green-800 bg-green-950/30 text-green-300";
     }
 
 

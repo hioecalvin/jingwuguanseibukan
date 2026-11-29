@@ -1,6 +1,7 @@
 "use client";
 
 import CompactRecord from "@/components/compact-record";
+import { isFinancialNotification } from "@/lib/financial-notifications";
 
 import {
   useCallback,
@@ -254,10 +255,9 @@ export default function NotificationsPage() {
 
 
         setNotifications(
-          (
-            data ??
-            []
-          ) as NotificationRow[]
+          ((data ?? []) as NotificationRow[]).filter(
+            (notification) => !isFinancialNotification(notification)
+          )
         );
       },
 
@@ -725,70 +725,6 @@ export default function NotificationsPage() {
 
     /*
      * ==========================================================
-     * DOJO SETTLEMENT
-     * ==========================================================
-     */
-
-    if (
-      notification.reference_type ===
-      "dojo_settlement"
-    ) {
-      router.push(
-        "/admin/settlements"
-      );
-
-      return;
-    }
-
-
-    /*
-     * ==========================================================
-     * ADMIN PAYMENT CONFIRMATION
-     * ==========================================================
-     */
-
-    if (
-      notification.notification_type ===
-        "membership_payment_confirmation_pending" ||
-      notification.reference_type ===
-        "membership_payment_confirmation"
-    ) {
-      router.push(
-        "/admin/subscriptions?tab=confirmations"
-      );
-
-      return;
-    }
-
-
-    /*
-     * ==========================================================
-     * MEMBER SUBSCRIPTION
-     * ==========================================================
-     */
-
-    if (
-      notification.notification_type ===
-        "monthly_subscription_charge" ||
-      notification.notification_type ===
-        "subscription_unpaid_reminder" ||
-      notification.notification_type ===
-        "membership_payment_confirmation_approved" ||
-      notification.notification_type ===
-        "membership_payment_confirmation_rejected" ||
-      notification.reference_type ===
-        "membership_subscription_charge"
-    ) {
-      router.push(
-        "/subscription"
-      );
-
-      return;
-    }
-
-
-    /*
-     * ==========================================================
      * ANNOUNCEMENT
      * ==========================================================
      */
@@ -1046,8 +982,7 @@ export default function NotificationsPage() {
                 text-neutral-400
               "
             >
-              Subscription,
-              payment, enrollment,
+              Enrollment,
               announcement, calendar,
               grading, title and account
               activity.
@@ -1593,7 +1528,7 @@ export default function NotificationsPage() {
             >
               {unreadOnly
                 ? "You have no unread notifications."
-                : "Subscription, payment, enrollment, announcement, event, grading, title and account updates will appear here."}
+                : "Enrollment, announcement, event, grading, title and account updates will appear here."}
             </p>
           </div>
         )}

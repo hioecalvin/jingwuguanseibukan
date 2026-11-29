@@ -19,14 +19,7 @@ test("finance projections expose billing month and derive late payment by calend
   assert.match(sql, /date_trunc\('month', item\.payment_date\)::date[\s\S]*>[\s\S]*date_trunc\('month', charge\.billing_month\)::date/i);
 });
 
-test("finance UI clearly labels charge month and late payments", () => {
-  assert.match(settlements, /get_settlement_eligible_payment_details/);
-  assert.match(settlements, /get_dojo_settlement_item_details/);
-  assert.match(settlements, /Charge Billing Month/);
-  assert.match(settlements, /LATE PAYMENT/g);
-  assert.match(payments, /isLatePayment\(item\.billing_month, item\.transfer_date\)/);
-  assert.match(payments, /LATE PAYMENT/g);
-});
+test("legacy finance presentation is not exposed",()=>{for(const page of [settlements,payments]){assert.match(page,/notFound\(\)/);assert.doesNotMatch(page,/createClient|\.rpc\(/);}});
 
 test("finance presentation RPCs retain narrow authenticated ACLs", () => {
   for (const signature of [

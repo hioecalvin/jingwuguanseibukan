@@ -86,28 +86,4 @@ test("subscription RPCs retain hardened execution boundaries", () => {
   );
 });
 
-test("Admin selection ignores expired rows and deterministically prefers current then nearest future", () => {
-  assert.match(
-    subscriptionsPage,
-    /override\.effective_until ===\s*null \|\|\s*override\.effective_until >=\s*today/s,
-  );
-  assert.match(
-    subscriptionsPage,
-    /leftIsCurrent !==\s*rightIsCurrent[\s\S]*leftIsCurrent\s*\? -1\s*:\s*1/s,
-  );
-  assert.match(
-    subscriptionsPage,
-    /return leftIsCurrent\s*\? -dateOrder\s*:\s*dateOrder/s,
-  );
-  assert.match(
-    subscriptionsPage,
-    /return left\.id\.localeCompare\(\s*right\.id\s*\)/s,
-  );
-});
-
-test("Admin removal copy describes the actual end-of-today behavior", () => {
-  assert.match(subscriptionsPage, /remains valid through today/);
-  assert.match(subscriptionsPage, /dojo default rate applies from tomorrow/);
-  assert.match(subscriptionsPage, />\s*End \/ Cancel\s*</);
-  assert.doesNotMatch(subscriptionsPage, /special rate was removed/);
-});
+test("disabled subscriptions page cannot load rates",()=>{assert.match(subscriptionsPage,/notFound\(\)/);assert.doesNotMatch(subscriptionsPage,/createClient|\.rpc\(/);});

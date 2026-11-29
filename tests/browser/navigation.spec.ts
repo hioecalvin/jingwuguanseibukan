@@ -102,6 +102,12 @@ for (const role of ['member', 'admin', 'super_admin']) {
     if (page.viewportSize()!.width < 1024) await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Profile', exact: true })).toHaveAttribute('aria-current', 'page');
     const primary = page.getByRole('navigation', { name: page.viewportSize()!.width < 1024 ? 'Mobile primary' : 'Desktop primary' });
+    for (const name of ['Subscription', 'Payments', 'Subscriptions', 'Settlements']) {
+      await expect(primary.getByRole('link', { name, exact: true, includeHidden: true })).toHaveCount(0);
+    }
+    await expect(primary.getByRole('button', { name: 'Finance', exact: true, includeHidden: true })).toHaveCount(0);
+    await expect(primary.getByRole('link', { name: 'Reports', exact: true, includeHidden: true })).toHaveCount(role === 'member' ? 0 : 1);
+    await expect(primary.getByRole('link', { name: 'Enrollment Requests', exact: true, includeHidden: true })).toHaveCount(role === 'member' ? 0 : 1);
     await expect(primary.getByRole('link', { name: 'Members', exact: true, includeHidden: true })).toHaveCount(role === 'member' ? 0 : 1);
     await expect(primary.getByRole('link', { name: 'Classes', exact: true, includeHidden: true })).toHaveCount(role === 'super_admin' ? 1 : 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

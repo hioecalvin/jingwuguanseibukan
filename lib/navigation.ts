@@ -136,25 +136,6 @@ export const navigationItems:
   },
 
 
-  /*
-   * =====================================================
-   * MEMBER FINANCE
-   * =====================================================
-   */
-
-  {
-    label: "Subscription",
-    href: "/subscription",
-
-    roles: [
-      "member",
-      "admin",
-      "super_admin",
-    ],
-
-    section: "main",
-  },
-
 
   /*
    * =====================================================
@@ -270,24 +251,6 @@ export const navigationItems:
   },
 
 
-  /*
-   * =====================================================
-   * FINANCE
-   * =====================================================
-   */
-
-  {
-    label: "Payments",
-    href: "/admin/payments",
-
-    roles: [
-      "admin",
-      "super_admin",
-    ],
-
-    section: "management",
-  },
-
 
   {
     label: "Manage Schedules",
@@ -312,30 +275,6 @@ export const navigationItems:
     section: "management",
   },
 
-  {
-    label: "Subscriptions",
-    href: "/admin/subscriptions",
-
-    roles: [
-      "admin",
-      "super_admin",
-    ],
-
-    section: "management",
-  },
-
-
-  {
-    label: "Settlements",
-    href: "/admin/settlements",
-
-    roles: [
-      "admin",
-      "super_admin",
-    ],
-
-    section: "management",
-  },
 
 
   /*
