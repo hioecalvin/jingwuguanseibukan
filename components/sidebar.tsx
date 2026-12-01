@@ -76,7 +76,7 @@ export default function Sidebar({
               text-white
             "
           >
-            Jingwuguan Seibukan
+            myJS
           </div>
 
           <div

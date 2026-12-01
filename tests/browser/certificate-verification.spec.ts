@@ -20,7 +20,7 @@ const cases = [
 test('public QR verification presents issued, pending, void and unknown records without downloads', async ({ page }) => {
   for (const item of cases) {
     await page.goto(`/certificate/verify/${item.id}`);
-    await expect(page).toHaveTitle('Certificate verification - Jingwuguan Seibukan | Jingwuguan Seibukan');
+    await expect(page).toHaveTitle('Certificate verification - Jingwuguan Seibukan | myJS');
     await expect(page.getByRole('heading', { name: 'Certificate verification' })).toBeVisible();
     await expect(page.getByRole('status')).toContainText(item.status);
     await expect(page.getByText(item.name, { exact: true })).toBeVisible();

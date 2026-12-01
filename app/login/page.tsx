@@ -73,7 +73,7 @@ export default function LoginPage() {
   />
 </div>
 <h1 className="text-3xl font-bold text-center">
-          Jingwuguan Seibukan
+          myJS
         </h1>
 
         <p className="mt-2 text-center text-neutral-400">

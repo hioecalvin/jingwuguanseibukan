@@ -41,7 +41,7 @@ test('mobile modal contains focus, closes with Escape and restores focus', async
   await page.goto(`${NAV_ORIGIN}/profile`);
   const menu = page.getByRole('button', { name: 'Menu', exact: true });
   await menu.click();
-  const dialog = page.getByRole('dialog', { name: 'Jingwuguan Seibukan', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'myJS', exact: true });
   await expect(dialog).toBeVisible();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused();

@@ -19,7 +19,7 @@ async function registrationFields(page: Page) {
 
 test('login keyboard order, visible focus, responsive layout and automated accessibility', async ({ page }, testInfo) => {
   await page.goto('/login');
-  await expect(page).toHaveTitle('Member login | Jingwuguan Seibukan');
+  await expect(page).toHaveTitle('Member login | myJS');
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Email or JS Member ID', { exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
@@ -80,7 +80,7 @@ test('verified and disabled login redirects show safe, accessible feedback', asy
 
 test('invalid confirmation recovery is responsive, keyboard usable and accessible', async ({ page }, testInfo) => {
   await page.goto('/auth/error');
-  await expect(page).toHaveTitle('Confirmation link unavailable | Jingwuguan Seibukan');
+  await expect(page).toHaveTitle('Confirmation link unavailable | myJS');
   await expect(page.getByRole('heading', { name: 'Confirmation link unavailable' })).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Return to login' })).toBeFocused();
@@ -95,7 +95,7 @@ test('invalid confirmation recovery is responsive, keyboard usable and accessibl
 test('registration class failure and retry recover without submitting', async ({ page, backend }) => {
   backend.classFailures = Infinity;
   await page.goto('/register');
-  await expect(page).toHaveTitle('Member registration | Jingwuguan Seibukan');
+  await expect(page).toHaveTitle('Member registration | myJS');
   await expect(page.getByText('Could not load classes. Registration is temporarily unavailable.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Register', exact: true })).toBeDisabled();
   backend.classFailures = 0;

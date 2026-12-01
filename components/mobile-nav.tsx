@@ -125,7 +125,7 @@ export default function MobileNav({
               text-white
             "
           >
-            Jingwuguan Seibukan
+            myJS
           </div>
 
           <div
@@ -241,7 +241,7 @@ export default function MobileNav({
                     text-white
                   "
                 >
-                  Jingwuguan Seibukan
+                  myJS
                 </div>
 
                 <div

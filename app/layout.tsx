@@ -3,18 +3,16 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Jingwuguan Seibukan",
-    template: "%s | Jingwuguan Seibukan",
+    default: "myJS",
+    template: "%s | myJS",
   },
 
   description:
     "Jingwuguan Seibukan Member Management and Martial Arts Repository",
 
-  applicationName: "Jingwuguan Seibukan",
+  applicationName: "myJS",
 
-  icons: {
-    icon: "/favicon.ico",
-  },
+  appleWebApp: { capable: true, title: "myJS", statusBarStyle: "default" },
 };
 
 export default function RootLayout({

@@ -194,7 +194,7 @@ export default function RegisterPage() {
         </div>
 
         <h1 className="text-center text-3xl font-bold">
-          Jingwuguan Seibukan
+          myJS
         </h1>
 
         <p className="mt-2 text-center text-neutral-400">
