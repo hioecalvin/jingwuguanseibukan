@@ -14,69 +14,20 @@ function fixtureState(page: import('@playwright/test').Page) {
   );
 }
 
-test('Admin marks today and then corrects the last training session date', async ({ page }) => {
-  await page.goto(`${NAV_ORIGIN}/admin-last-training`);
-  await expect(page).toHaveTitle('Last training workflow fixture');
+test('Admin sees preserved training history without recording controls', async ({ page }) => {
+  await page.goto(NAV_ORIGIN + '/admin-last-training');
   await expect(page.getByRole('heading', { name: 'Member Management' })).toBeVisible();
   await page.getByRole('button', { name: 'Member ID 0101: Fixture Member', exact: true }).click();
-  await page.getByRole('button', { name: 'Update Training Session', exact: true }).click();
-
   const member = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Fixture Member' }) });
   await expect(member.locator('.member-overview').getByText('Last Training Session', { exact: true })).toBeVisible();
   await expect(member).toContainText('01/08/2026');
-
-  await member.getByRole('button', { name: 'Mark Fixture Member as trained today for Aikido' }).click();
-  await expect(page.getByText('Fixture Member was marked as trained today.')).toBeVisible();
-  await expect(member.getByRole('region', { name: 'Training session update' }).getByRole('status')).toHaveText('Training recorded for today.');
-  await expect(member).toContainText('Today');
-  await expect(member.getByRole('button', { name: 'Trained Today' })).toBeDisabled();
-
-  await member.getByLabel('Correct or backdate the session').fill('2026-09-10');
-  await member.getByRole('button', { name: 'Save Date Correction' }).click();
-  await expect(page.getByText("Fixture Member's last training session was corrected.")).toBeVisible();
-  await expect(member.getByRole('region', { name: 'Training session update' }).getByRole('status')).toHaveText('Training date corrected.');
-  await expect(member).toContainText('17 days ago');
-
-  expect(await fixtureState(page)).toMatchObject({
-    trainingCalls: [
-      {
-        name: 'mark_membership_trained_today',
-        args: { target_membership_id: 'fixture-membership' },
-      },
-      {
-        name: 'set_membership_last_training_session',
-        args: {
-          target_membership_id: 'fixture-membership',
-          new_training_date: '2026-09-10',
-        },
-      },
-    ],
-  });
+  await expect(page.getByRole('button', { name: 'Update Training Session', exact: true })).toHaveCount(0);
+  await expect(member.getByRole('button', { name: /Mark.*trained today|Save Date Correction/i })).toHaveCount(0);
+  await expect(member.getByLabel('Correct or backdate the session')).toHaveCount(0);
+  expect((await fixtureState(page)).trainingCalls).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(scan.violations).toEqual([]);
-});
-
-test('Admin can retry a rejected training update without losing the correction date', async ({ page }) => {
-  await page.goto(`${NAV_ORIGIN}/admin-last-training`);
-  await page.getByRole('button', { name: 'Member ID 0101: Fixture Member', exact: true }).click();
-  await page.getByRole('button', { name: 'Update Training Session', exact: true }).click();
-  await page.evaluate(() => {
-    (window as Window & { __lastTrainingFixture: LastTrainingFixtureState }).__lastTrainingFixture.failNextTraining = true;
-  });
-
-  const member = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Fixture Member' }) });
-  const date = member.getByLabel('Correct or backdate the session');
-  await date.fill('2026-09-10');
-  await member.getByRole('button', { name: 'Save Date Correction' }).click();
-  await expect(member.getByRole('alert')).toHaveText('Training update rejected for retry.');
-  await expect(date).toHaveValue('2026-09-10');
-  await expect(member.getByRole('button', { name: 'Save Date Correction' })).toBeEnabled();
-
-  await member.getByRole('button', { name: 'Save Date Correction' }).click();
-  await expect(member.getByRole('region', { name: 'Training session update' }).getByRole('status')).toHaveText('Training date corrected.');
-  await expect(member).toContainText('17 days ago');
-  expect((await fixtureState(page)).trainingCalls).toHaveLength(2);
 });
 
 test('Member sees server-calculated recency and the safe unavailable fallback', async ({ page }) => {

@@ -65,21 +65,18 @@ test("an instructor can mark attendance as the Jakarta server date", () => {
   assert.match(migration, /revoke all[\s\S]*mark_membership_trained_today\(uuid\)[\s\S]*from public, anon, authenticated, service_role/i);
   assert.match(migration, /grant execute[\s\S]*mark_membership_trained_today\(uuid\)[\s\S]*to authenticated/i);
   assert.match(migration, /notify pgrst, 'reload schema'/i);
-  assert.match(adminPage, /mark_membership_trained_today/);
-  assert.match(adminPage, /Mark Trained Today/);
+  assert.doesNotMatch(adminPage, /mark_membership_trained_today/);
+  assert.doesNotMatch(adminPage, /Mark Trained Today/);
 });
 
 test("member list and profile use server-provided recency with the 30-day display boundary", () => {
-  assert.match(adminPage, /set_membership_last_training_session/);
+  assert.doesNotMatch(adminPage, /set_membership_last_training_session/);
   assert.match(adminPage, /Last Training Session/);
   assert.match(adminPage, /formatTrainingSessionRecency\(/);
   assert.match(profilePage, /get_my_last_training_sessions/);
   assert.match(profilePage, /Last Training Session/);
   assert.match(profilePage, /formatTrainingSessionRecency\(/);
   assert.match(profilePage, /trainingSessionsUnavailable[\s\S]*"Temporarily unavailable"/);
-  assert.match(adminPage, /trainingSaving[\s\S]*trainingFeedback/);
-  assert.match(adminPage, /last_training_days_ago === 0[\s\S]*"Trained Today"/);
-  assert.match(adminPage, /min=\{[\s\S]*member\.joined_date/);
   assert.match(dateFormatting, /daysAgo >= 30[\s\S]*formatDate\(trainingDate\)/);
   assert.match(dateFormatting, /daysAgo === 0[\s\S]*return "Today"/);
   assert.match(dateFormatting, /return `\$\{daysAgo\} days ago`/);

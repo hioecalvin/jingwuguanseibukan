@@ -33,13 +33,8 @@ test('Member list opens contacts, rank and official records without financial da
   await expect(member.getByRole('button', { name: 'Subscription History', exact: true })).toHaveCount(0);
   await expect(member.getByRole('button', { name: 'Subscription & Payment', exact: true })).toHaveCount(0);
   await expect(member.getByRole('button', { name: 'Export Official Member PDF', exact: true })).toBeVisible();
-  await member.getByRole('button', { name: 'Update Training Session', exact: true }).click();
-  const correction = member.getByLabel('Correct or backdate the session');
-  await correction.fill('2026-09-10');
-  await page.getByRole('button', { name: openId, exact: true }).click();
-  await expect(correction).not.toBeVisible();
-  await page.getByRole('button', { name: openId, exact: true }).click();
-  await expect(correction).toHaveValue('2026-09-10');
+  await expect(member.getByRole('button', { name: 'Update Training Session', exact: true })).toHaveCount(0);
+  await expect(member.getByLabel('Correct or backdate the session')).toHaveCount(0);
   await expect(member.locator('.member-overview')).toContainText('01/08/2026');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(member.getByText('FIXTURE-PAID', { exact: false })).toHaveCount(0);
