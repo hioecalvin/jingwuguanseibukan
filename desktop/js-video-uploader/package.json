@@ -82,5 +82,13 @@
       "runAfterFinish": false,
       "deleteAppDataOnUninstall": false
     }
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "tar": "8.1.7"
+    },
+    "@electron/rebuild": {
+      "node-gyp": "13.2.0"
+    }
   }
 }
