@@ -50,13 +50,13 @@ test('malformed identity fails closed without rendering a post',async({page})=>{
 
 test('dojo class selection uses actual dojo scope and discards late previous responses',async({page})=>{
  await page.goto(`${NAV_ORIGIN}/community-feed?slow-dojo`);
- await expect.poll(()=>page.evaluate(()=>window.__communityFeedFixture.calls.some(c=>c.name==='get_dojo_wall_page'))).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>window.__communityFeedFixture.calls.some(c=>c.name==='get_wall_timeline'))).toBe(true);
  await page.getByRole('combobox',{name:'Wall class',exact:true}).selectOption({label:'Karate'});
  const dojo=page.getByRole('region',{name:'Dojo wall',exact:true});
  await expect(dojo.getByRole('article',{name:'Karate dojo event'})).toBeVisible();
  await page.evaluate(()=>window.__communityFeedFixture.release());
  await expect(dojo.getByRole('article')).toHaveCount(1);await expect(dojo.getByRole('article',{name:'Aikido dojo event'})).toHaveCount(0);
- expect(await page.evaluate(()=>window.__communityFeedFixture.calls.filter(c=>c.name==='get_dojo_wall_page').map(c=>c.args.target_dojo))).toEqual(['00000000-0000-4000-8000-000000000101','00000000-0000-4000-8000-000000000102']);
+ expect(await page.evaluate(()=>window.__communityFeedFixture.calls.filter(c=>c.name==='get_wall_timeline').map(c=>c.args.target_dojo))).toEqual(['00000000-0000-4000-8000-000000000101','00000000-0000-4000-8000-000000000102']);
  await expect(dojo.getByText(/Historical event/)).toBeVisible();
 });
 

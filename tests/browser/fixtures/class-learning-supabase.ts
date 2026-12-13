@@ -1,3 +1,4 @@
+import {timelinePage} from './timeline-data';
 export const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const params=new URLSearchParams(location.search);
 let releaseDictionaryResponse:(()=>void)|null=null;
@@ -8,6 +9,7 @@ const classes=[{id:id(101),name:'Aikido',dojos:[]},{id:id(102),name:'Taijiquan',
 const rows=[{id:id(301),class_id:id(101),language:'japanese',script:'日本語 fixture',pronunciation:'romaji fixture',bahasa:'Latihan fixture',status:'published',revision:1,martial_arts:[{id:id(101),name:'Aikido'}]},{id:id(302),class_id:id(101),language:'chinese',script:'中文 fixture',pronunciation:'pinyin fixture',bahasa:'Gerakan fixture',status:'published',revision:1,martial_arts:[{id:id(101),name:'Aikido'}]}];
 async function execute(name:string,args:Record<string,unknown>){
  state.calls.push({name,args});if(state.fail)return {data:null,error:{message:'Synthetic failure'}};
+ if(name==='get_wall_timeline')return {data:timelinePage(args),error:null};
  if(name==='get_my_enrolled_classes')return {data:{classes:state.visitor?[]:classes},error:null};
  if(name==='get_dictionary_management_classes')return {data:state.admin?classes:[],error:null};
  if(name==='get_class_learning_context')return {data:{id:args.target_class,name:classes.find(c=>c.id===args.target_class)?.name??'Unknown',active:true,description:'Approved class description fixture.',revision:1,enrolled:!state.visitor,can_manage:state.admin},error:null};

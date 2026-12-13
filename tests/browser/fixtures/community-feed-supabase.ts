@@ -1,3 +1,4 @@
+import {timelinePage} from './timeline-data';
 import {createClient as memberClient,state as memberState} from './member-wall-supabase';
 export const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const params=new URLSearchParams(location.search);
@@ -18,12 +19,14 @@ const client={rpc:async(name:string,args:Record<string,unknown>={})=>{
   if(state.malformed)return {data:{items:[{...wall(0),id:id(999)}],next_cursor:null},error:null};
   return {data:{items:args.before_id?[wall(0),wall(1)]:[announcement,wall(0)],next_cursor:args.before_id?null:{id:memberState.posts[0].id,sort_key:sort}},error:null};
  }
- if(name==='get_dojo_wall_page'){
+ if(name==='get_wall_timeline'){
+  if(params.has('timeline'))return {data:timelinePage(args),error:null};
+  const wrap=(post:typeof memberState.posts[number])=>({kind:'wall',id:post.id,sort_key:post.event_date+'T00:00:00',post});
   const aikido=args.target_dojo===id(101);
   if(aikido&&state.slow)await delay;
-  if(params.has('shared-dojo'))return {data:{wall_name:'Chushin / Zhongxin',posts:memberState.posts.map(post=>({...post,historical:true})),next_cursor:null},error:null};
+  if(params.has('shared-dojo'))return {data:{wall_name:'Chushin / Zhongxin',items:memberState.posts.map(post=>wrap({...post,historical:true})),next_cursor:null},error:null};
   const post={...memberState.posts[aikido?0:1],title:aikido?'Aikido dojo event':'Karate dojo event',historical:true};
-  return {data:{posts:[post],next_cursor:null},error:null};
+  return {data:{items:[wrap(post)],next_cursor:null},error:null};
  }
  return memberClient().rpc(name,args);
 }};
