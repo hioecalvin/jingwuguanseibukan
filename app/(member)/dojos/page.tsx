@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import DojoMartialArts from "@/components/dojo-martial-arts";
 import SharedDojoContactDetails from "@/components/shared-dojo-contact-details";
 import DojoLogo from "@/components/dojo-logo";
+import DojoWallPanel from "@/components/dojo-wall-panel";
 import DojoContactDetails from "@/components/dojo-contact-details";
 import { createClient } from "@/lib/supabase/client";
 import { dojoGroupKey, dojoGroupName } from "@/lib/dojo-groups";
@@ -43,6 +44,10 @@ export default function DojosPage() {
     (!selectedDojo || group.rows.some(row => row.dojo_id === selectedDojo)) &&
     group.rows.some(row => (row.dojo_name + " " + row.class_name).toLocaleLowerCase().includes(query))
   );
+  // Presentation only: the server still resolves reviewed UUID mappings and
+  // rechecks every post's audience. This label never grants shared access.
+  const sharedWallRows = dojos.filter(row => dojoGroupName(row) !== null);
+  const showSharedWall = filtered.some(group => group.rows.some(row => dojoGroupName(row) !== null));
   return <div className="mx-auto w-full max-w-6xl space-y-6">
     <header><h1 className="text-3xl font-bold">Dojos</h1><p className="mt-2 text-neutral-400">Find dojo locations, Instagram accounts and training schedules.</p></header>
     <label className="block" htmlFor="dojo-search">Search dojos<input id="dojo-search" type="search" value={search} onChange={event => { setSearch(event.target.value); setSelectedDojo(""); }} placeholder="Dojo or class" className="mt-2 block min-h-11 w-full rounded border border-neutral-600 bg-neutral-950 px-3 py-2" /></label>
@@ -56,7 +61,9 @@ export default function DojosPage() {
       {group.key.startsWith("location-")
         ? <SharedDojoContactDetails dojoId={group.rows[0].dojo_id} />
         : <DojoContactDetails dojoId={group.rows[0].dojo_id} initialContact={group.rows[0]} />}
+      {process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" && !group.rows.some(row => dojoGroupName(row) !== null) && <DojoWallPanel rows={group.rows} initialDojoId={selectedDojo} />}
     </article>)}</div>}
+    {!loading && !error && showSharedWall && process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" && <DojoWallPanel key={selectedDojo || "shared-dojo-wall"} rows={sharedWallRows} initialDojoId={selectedDojo} />}
     {!loading && !error && !filtered.length && <p className="text-neutral-400">No dojos match your search.</p>}
   </div>;
 }

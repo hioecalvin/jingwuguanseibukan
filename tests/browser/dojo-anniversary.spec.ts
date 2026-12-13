@@ -1,0 +1,30 @@
+import {test,expect} from './fixtures';
+import {NAV_ORIGIN} from '../../scripts/browser-smoke-config.mjs';
+test('Super Admin explicitly records the original date for both shared classes',async({page})=>{
+ await page.goto(`${NAV_ORIGIN}/dojo-anniversary`);
+ await expect(page.getByText('Not recorded',{exact:true})).toBeVisible();
+ await expect(page.getByText('Chushin · Aikido',{exact:true})).toBeVisible();
+ await expect(page.getByText('Chushin · Karate',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Edit dojo establishment date'}).click();
+ await expect(page.getByLabel('Establishment date',{exact:true})).toHaveValue('');
+ await page.getByLabel('Establishment date',{exact:true}).fill('2009-07-10');
+ await page.getByLabel('Date source or confirmation').fill('Founding document');
+ await page.getByRole('button',{name:'Save establishment date',exact:true}).click();
+ await expect(page.getByText('Dojo establishment date saved.')).toBeVisible();
+ await expect(page.getByText('10/07/2009',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>window.anniversaryState.writes)).toBe(1);
+});
+test('uncertain save retains edits and blocks replay until saved data is reloaded',async({page})=>{
+ await page.goto(`${NAV_ORIGIN}/dojo-anniversary`);
+ await page.getByRole('button',{name:'Edit dojo establishment date'}).click();
+ await page.getByLabel('Establishment date',{exact:true}).fill('2009-07-10');
+ await page.getByLabel('Date source or confirmation').fill('Founding document');
+ await page.evaluate(()=>{window.anniversaryState.fail=true;});
+ await page.getByRole('button',{name:'Save establishment date',exact:true}).click();
+ await expect(page.getByRole('alert')).toContainText('Your edits are retained');
+ await expect(page.getByLabel('Establishment date',{exact:true})).toHaveValue('2009-07-10');
+ await expect(page.getByRole('button',{name:'Save establishment date',exact:true})).toBeDisabled();
+ expect(await page.evaluate(()=>window.anniversaryState.writes)).toBe(1);
+ await page.getByRole('button',{name:'Reload saved establishment date'}).click();
+ await expect(page.getByText('Not recorded',{exact:true})).toBeVisible();
+});

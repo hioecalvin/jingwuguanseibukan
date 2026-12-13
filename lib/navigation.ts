@@ -12,6 +12,7 @@ export type NavigationItem = {
 
   requiresRepositoryUpload?: boolean;
   requiresAssessmentHistory?: boolean;
+  requiresMemberWalls?: boolean;
 
   section:
     | "main"
@@ -23,6 +24,7 @@ export type NavigationItem = {
 
 export const navigationItems:
   NavigationItem[] = [
+  { label: "myClass", href: "/my-class", roles: ["member", "admin", "super_admin"], section: "main", requiresMemberWalls: true },
   { label: "Instructors", href: "/admin/instructors", roles: ["super_admin"], section: "management" },
   { label: "Dojos", href: "/dojos", roles: ["member", "admin", "super_admin"], section: "main" },
   { label: "Account Claims", href: "/admin/member-claims",
@@ -455,12 +457,14 @@ export function getNavigationForRole(
   capabilities?: {
     repositoryUpload?: boolean;
     assessmentHistory?: boolean;
+    memberWalls?: boolean;
   },
 ) {
   return navigationItems.filter(
     (item) =>
       item.roles.includes(role) &&
       (!item.requiresRepositoryUpload || capabilities?.repositoryUpload === true) &&
-      (!item.requiresAssessmentHistory || capabilities?.assessmentHistory === true)
+      (!item.requiresAssessmentHistory || capabilities?.assessmentHistory === true) &&
+      (!item.requiresMemberWalls || capabilities?.memberWalls === true)
   );
 }

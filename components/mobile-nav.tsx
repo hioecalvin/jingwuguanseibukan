@@ -88,7 +88,7 @@ export default function MobileNav({
   const items =
     getNavigationForRole(
       role,
-      { repositoryUpload: hasRepositoryUpload, assessmentHistory: assessmentHistoryEnabled },
+      { repositoryUpload: hasRepositoryUpload, assessmentHistory: assessmentHistoryEnabled, memberWalls: process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" },
     );
 
 

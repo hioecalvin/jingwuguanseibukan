@@ -1,0 +1,127 @@
+import {test,expect} from './fixtures';
+import {NAV_ORIGIN} from '../../scripts/browser-smoke-config.mjs';
+import sharp from 'sharp';
+
+test('post photos use only the private same-origin post reader and disappear with retracted content',async({page})=>{
+ const photo=await sharp({create:{width:600,height:400,channels:3,background:'blue'}}).jpeg().toBuffer();
+ const requests:string[]=[];
+ await page.route('**/api/community/wall-photos?**',async route=>{requests.push(route.request().url());await route.fulfill({status:200,contentType:'image/jpeg',body:photo});});
+ await page.goto(`${NAV_ORIGIN}/member-wall`);
+ await expect(page.getByRole('article')).toHaveCount(1);
+ await page.evaluate(()=>{window.__memberWallFixture.posts[0].photos=[1];});
+ await page.getByRole('button',{name:'Like · 0',exact:true}).click();
+ const image=page.getByRole('img',{name:'Photo 1 for Shared event 401'});
+ await image.scrollIntoViewIfNeeded();await expect(image).toBeVisible();
+ await expect.poll(()=>image.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(600);
+ expect(requests).toHaveLength(1);const url=new URL(requests[0]);expect(url.origin).toBe(NAV_ORIGIN);expect([...url.searchParams.keys()]).toEqual(['post','photo']);
+ await page.evaluate(()=>{window.__memberWallFixture.hidden=true;});
+ await page.getByRole('button',{name:'0 comments',exact:true}).click();
+ await expect(page.getByRole('article')).toHaveCount(0);await expect(image).toHaveCount(0);
+});
+
+test('comment creation retries the same request after a lost response; edits and deletion refresh the shared count',async({page},testInfo)=>{
+ await page.goto(`${NAV_ORIGIN}/member-wall`);
+ await page.getByRole('button',{name:'0 comments',exact:true}).click();
+ await page.getByLabel('Add a comment',{exact:true}).fill('Thanks! <script>plain text</script>');
+ await page.evaluate(()=>{window.__memberWallFixture.loseCommentResponse=true;});
+ await page.getByRole('button',{name:'Post comment',exact:true}).click();
+ await expect(page.getByRole('alert')).toContainText('Could not confirm');
+ await expect(page.getByLabel('Add a comment',{exact:true})).toHaveAttribute('readonly','');
+ await page.getByRole('button',{name:'Retry comment',exact:true}).click();
+ await expect(page.getByRole('button',{name:'1 comment',exact:true})).toBeVisible();
+ await expect(page.getByText('Thanks! <script>plain text</script>',{exact:true})).toBeVisible();
+ const result=await page.evaluate(()=>({count:window.__memberWallFixture.comments.length,calls:window.__memberWallFixture.calls.filter(c=>c.name==='save_wall_comment')}));
+ expect(result.count).toBe(1);expect(result.calls[0].args).toEqual(result.calls[1].args);
+ await page.getByRole('button',{name:'Edit',exact:true}).click();
+ await page.getByLabel('Edit comment',{exact:true}).fill('Updated thanks');
+ await page.getByRole('button',{name:'Save comment',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Save comment',exact:true})).toHaveCount(0);
+ await expect(page.getByText('Updated thanks',{exact:true})).toBeVisible();
+ await expect(page.getByText('Updating comments…',{exact:true})).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.screenshot({path:testInfo.outputPath('wall-comments.png'),fullPage:true});
+ await page.getByRole('button',{name:'Delete',exact:true}).click();
+ await expect(page.getByRole('button',{name:'0 comments',exact:true})).toBeVisible();
+ await expect(page.getByText('No comments yet.',{exact:true})).toBeVisible();
+});
+
+test('stale comment edit is preserved for review and reload resolves an unconfirmed creation',async({page})=>{
+ await page.goto(`${NAV_ORIGIN}/member-wall`);
+ await page.getByRole('button',{name:'0 comments',exact:true}).click();
+ await page.getByLabel('Add a comment',{exact:true}).fill('First');
+ await page.evaluate(()=>{window.__memberWallFixture.loseCommentResponse=true;});
+ await page.getByRole('button',{name:'Post comment',exact:true}).click();
+ await expect(page.getByRole('alert')).toBeVisible();
+ await page.getByRole('button',{name:'Reload comments',exact:true}).click();
+ await expect(page.getByLabel('Add a comment',{exact:true})).toHaveValue('');
+ await expect(page.getByRole('button',{name:'1 comment',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Edit',exact:true}).click();
+ await page.getByLabel('Edit comment',{exact:true}).fill('Stale draft');
+ await page.evaluate(()=>{const c=window.__memberWallFixture.comments[0];c.version++;c.body='Changed elsewhere';});
+ await page.getByRole('button',{name:'Save comment',exact:true}).click();
+ await expect(page.getByRole('alert')).toBeVisible();
+ await expect(page.getByLabel('Edit comment',{exact:true})).toHaveValue('Stale draft');
+ await page.getByRole('button',{name:'Reload comments',exact:true}).click();
+ await expect(page.getByText('Changed elsewhere',{exact:true})).toBeVisible();
+});
+
+test('comment controls follow returned permissions and hidden posts are removed on reload',async({page})=>{
+ await page.goto(`${NAV_ORIGIN}/member-wall`);
+ await expect(page.getByRole('article')).toHaveCount(1);
+ await page.evaluate(()=>{const s=window.__memberWallFixture;s.posts[0].can_comment=false;s.posts[0].can_moderate=false;s.posts[0].comment_count=1;s.comments.push({id:'00000000-0000-4000-8000-000000000701',post_id:s.posts[0].id,body:'Visitor comment',version:1,created_at:'2026-11-14T01:00:00Z',is_mine:false,author_name:'Visitor',author_member_id:null});});
+ await page.getByRole('button',{name:'Like · 0',exact:true}).click();
+ await page.getByRole('button',{name:'1 comment',exact:true}).click();
+ await expect(page.getByText('Visitor comment',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('Add a comment',{exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Edit',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Remove comment',exact:true})).toHaveCount(0);
+ await page.evaluate(()=>{window.__memberWallFixture.posts[0].can_moderate=true;});
+ await page.getByRole('button',{name:'Reload comments',exact:true}).click();
+ await page.getByRole('button',{name:'Remove comment',exact:true}).click();
+ await expect(page.getByText('No comments yet.',{exact:true})).toBeVisible();
+ await expect(page.getByText('Updating comments…',{exact:true})).toHaveCount(0);
+ await page.evaluate(()=>{window.__memberWallFixture.hidden=true;});
+ await page.getByRole('button',{name:'Reload comments',exact:true}).click();
+ await expect(page.getByRole('article')).toHaveCount(0);
+});
+test('integrated wall loads by JS ID, paginates without duplicates, reacts and saves owner appearance',async({page},testInfo)=>{
+ await page.goto(`${NAV_ORIGIN}/member-wall`);
+ await expect(page.getByRole('heading',{name:'Ari Sample’s wall'})).toBeVisible();
+ await expect(page.getByRole('article')).toHaveCount(1);
+ await expect(page.getByText('A shared event. <script>must remain text</script>',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Load more posts',exact:true}).click();
+ await expect(page.getByRole('article')).toHaveCount(2);
+ await expect(page.getByRole('button',{name:'Load more posts',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Like · 0',exact:true}).first().click();
+ await expect(page.getByRole('button',{name:'Liked · 1',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Customize my wall'}).click();
+ await page.getByLabel('Theme',{exact:true}).selectOption('ocean');
+ await page.getByRole('button',{name:'Save appearance'}).click();
+ await expect(page.getByRole('status')).toContainText('Wall appearance saved');
+ expect(await page.evaluate(()=>window.__memberWallFixture.appearance)).toEqual({theme:'ocean',background:'plain',version:1});
+ const calls=await page.evaluate(()=>window.__memberWallFixture.calls);
+ expect(calls[0].args).toEqual({target_js_id:'JS-DEMO-01',page_size:25});
+ expect(calls.find(call=>call.name==='save_my_wall_appearance')?.args).not.toHaveProperty('target_member');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.screenshot({path:testInfo.outputPath('member-wall.png'),fullPage:true});
+});
+test('visitor has no appearance or wallpaper controls; hidden walls disclose no content',async({page})=>{
+ await page.goto(`${NAV_ORIGIN}/member-wall?visitor`);
+ await expect(page.getByRole('heading',{name:'Ari Sample’s wall'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Customize my wall'})).toHaveCount(0);
+ await expect(page.getByLabel('Wallpaper photo',{exact:true})).toHaveCount(0);
+ await page.goto(`${NAV_ORIGIN}/member-wall?hidden`);
+ await expect(page.getByText('This wall is not available.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('article')).toHaveCount(0);
+});
+test('load failure offers retry; loss of wall visibility on next page clears posts',async({page})=>{
+ await page.goto(`${NAV_ORIGIN}/member-wall?fail`);
+ await expect(page.getByRole('alert')).toContainText('could not be loaded');
+ await page.evaluate(()=>{window.__memberWallFixture.fail=false;});
+ await page.getByRole('button',{name:'Retry wall',exact:true}).click();
+ await expect(page.getByRole('article')).toHaveCount(1);
+ await page.evaluate(()=>{window.__memberWallFixture.hidden=true;});
+ await page.getByRole('button',{name:'Load more posts',exact:true}).click();
+ await expect(page.getByText('This wall is not available.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('article')).toHaveCount(0);
+});

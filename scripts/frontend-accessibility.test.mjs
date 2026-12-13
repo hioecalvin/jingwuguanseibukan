@@ -78,6 +78,7 @@ function componentHarness(relativePath, supabase, extras = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText, {
     module: componentModule, exports: componentModule.exports, Error,
+    process: { env: { NEXT_PUBLIC_MEMBER_WALLS_ENABLED: 'false' } },
     window: { location: { origin: 'http://127.0.0.1:3100', search: extras.__locationSearch ?? '' }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) },
     URLSearchParams,
     fetch: extras.__fetch ?? (() => { throw new Error('Unmocked fetch'); }),
@@ -557,6 +558,7 @@ test('Announcements names the direct class relationship to avoid ambiguous embed
     },
   };
   const ui = componentHarness('app/admin/announcements/page.tsx', client, {
+    '@/components/wall-publisher-panel': { default: 'WallPublisherPanel' },
     '@/components/compact-record': { default: 'article' },
   });
   ui.render();

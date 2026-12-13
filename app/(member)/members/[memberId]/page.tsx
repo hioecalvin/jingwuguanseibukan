@@ -2,6 +2,7 @@
 import MemberAdministrativeStatus from "@/components/member-administrative-status";
 import MemberPersonalDetailsEditor from "@/components/member-personal-details-editor";
 import MemberTrainingSummary from "@/components/member-training-summary";
+import MemberWallPanel from "@/components/member-wall-panel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -44,6 +45,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
       {!person.enrollments.length && <p className="text-sm text-neutral-400">No class enrollments available.</p>}
     </section>
     {instagram && <a href={instagram.href} target="_blank" rel="noopener noreferrer" className="inline-block text-sky-300 underline">Instagram @{instagram.handle}</a>}
+    {process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" && <MemberWallPanel key={person.member_id} memberId={person.member_id} />}
     <div className="flex flex-wrap gap-4 text-sm">
       {person.is_self && <Link href="/profile" className="text-sky-300 underline">Edit my profile</Link>}
       {person.can_manage && <Link href={`/admin/members?member=${encodeURIComponent(person.member_id)}`} className="text-sky-300 underline">Manage member and official records</Link>}

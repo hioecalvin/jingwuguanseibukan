@@ -1,0 +1,36 @@
+import {test,expect} from './fixtures';
+import {NAV_ORIGIN} from '../../scripts/browser-smoke-config.mjs';
+test('saved owner theme appears to visitors without editing controls or changed records',async({page},testInfo)=>{
+ await page.goto(`${NAV_ORIGIN}/wall-appearance`);
+ const wall=page.getByRole('region',{name:'Member wall',exact:true});
+ await page.getByRole('button',{name:'Customize my wall'}).click();
+ await page.getByLabel('Theme',{exact:true}).selectOption('forest');
+ await page.getByLabel('Background',{exact:true}).selectOption('dots');
+ await expect(wall).toHaveAttribute('data-theme','forest');
+ await page.screenshot({path:testInfo.outputPath('appearance-editor.png'),fullPage:true});
+ await page.getByRole('button',{name:'Save appearance'}).click();
+ await expect(page.getByRole('status')).toContainText('Wall appearance saved');
+ await page.getByRole('button',{name:'View as another member'}).click();
+ await expect(wall).toHaveAttribute('data-theme','forest');
+ await expect(wall).toHaveAttribute('data-background','dots');
+ await expect(page.getByRole('button',{name:'Customize my wall'})).toHaveCount(0);
+ await expect(page.getByText('Aikido · Chushin · 1st Dan',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.screenshot({path:testInfo.outputPath('appearance-visitor.png'),fullPage:true});
+});
+test('cancel and failed saves never change the visitor appearance',async({page})=>{
+ await page.goto(`${NAV_ORIGIN}/wall-appearance`);
+ await page.getByRole('button',{name:'Customize my wall'}).click();
+ await page.getByLabel('Theme',{exact:true}).selectOption('plum');
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Member wall',exact:true})).toHaveAttribute('data-theme','ink');
+ await page.getByRole('button',{name:'Customize my wall'}).click();
+ await page.getByLabel('Theme',{exact:true}).selectOption('ocean');
+ await page.evaluate(()=>{window.__wallAppearanceFixture.fail=true;});
+ await page.getByRole('button',{name:'Save appearance'}).click();
+ await expect(page.getByRole('alert')).toContainText('Could not confirm');
+ await expect(page.getByLabel('Theme',{exact:true})).toHaveValue('ocean');
+ await page.getByRole('button',{name:'View as another member'}).click();
+ await expect(page.getByRole('region',{name:'Member wall',exact:true})).toHaveAttribute('data-theme','ink');
+ expect(await page.evaluate(()=>window.__wallAppearanceFixture.saved.version)).toBe(0);
+});

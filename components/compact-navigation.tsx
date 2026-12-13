@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MyClassNavigation from "@/components/my-class-navigation";
 import { useId, useState } from "react";
 import type { NavigationItem } from "@/lib/navigation";
 
@@ -27,6 +28,7 @@ export default function CompactNavigation({ items, pathname, onNavigate }: {
   }
   return <div className="space-y-1">
     {items.filter(item => item.href === "/").map(link)}
+    {items.some(item => item.href === "/my-class") && <MyClassNavigation pathname={pathname} onNavigate={onNavigate} />}
     {groups.map(group => {
       const children = group.paths.flatMap(path => items.filter(item => item.href === path));
       if (!children.length) return null;
@@ -41,6 +43,6 @@ export default function CompactNavigation({ items, pathname, onNavigate }: {
         <div id={panelId} hidden={!open} className="ml-3 border-l border-neutral-800 pl-2">{children.map(link)}</div>
       </div>;
     })}
-    {items.filter(item => item.href !== "/" && !groups.some(group => group.paths.includes(item.href))).map(link)}
+    {items.filter(item => item.href !== "/" && item.href !== "/my-class" && !groups.some(group => group.paths.includes(item.href))).map(link)}
   </div>;
 }

@@ -1,0 +1,13 @@
+begin;
+set local session_replication_role=replica;
+select set_config('learning.raceadmin',(select id::text from public.profiles where not is_super_admin and account_status='active' and date_of_passing is null and auth_user_id=id order by id limit 1),true);
+select set_config('learning.racesuper',(select id::text from public.profiles where is_super_admin and account_status='active' and date_of_passing is null limit 1),true);
+insert into public.classes(id,name) values('fe030000-0000-4000-8000-000000000101','Learning race fixture');
+insert into public.dojos(id,class_id,name) values('fe030000-0000-4000-8000-000000000201','fe030000-0000-4000-8000-000000000101','Learning race dojo');
+insert into public.class_memberships(id,user_id,class_id,dojo_id,status) values('fe030000-0000-4000-8000-000000000301',current_setting('learning.raceadmin')::uuid,'fe030000-0000-4000-8000-000000000101','fe030000-0000-4000-8000-000000000201','active');
+insert into public.dojo_admin_assignments(user_id,class_id,dojo_id,active,assigned_by) values(current_setting('learning.raceadmin')::uuid,'fe030000-0000-4000-8000-000000000101','fe030000-0000-4000-8000-000000000201',true,current_setting('learning.racesuper')::uuid);
+set local session_replication_role=origin;
+select set_config('request.jwt.claim.sub',current_setting('learning.racesuper'),true);
+set local role authenticated;
+select public.save_class_description('fe030000-0000-4000-8000-000000000101',0,'Initial fixture');
+commit;

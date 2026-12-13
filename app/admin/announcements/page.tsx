@@ -1,6 +1,7 @@
 "use client";
 
 import CompactRecord from "@/components/compact-record";
+import WallPublisherPanel from "@/components/wall-publisher-panel";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -179,6 +180,8 @@ export default function AnnouncementsPage() {
           </div>
 
         </header>
+
+        {process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" && <WallPublisherPanel />}
 
 
         {/* ERROR */}

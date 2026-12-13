@@ -5,3 +5,8 @@
 /supabase/pending/060_selected_month_fee_adjustment.sql text eol=lf
 /tests/sql/059_060_staging_fixture.sql text eol=lf
 /tests/sql/059_060_staging_fixture_assertions.sql text eol=lf
+/tests/sql/059_060_ledger_readonly.sql text eol=lf
+/tests/sql/059_060_actors_readonly.sql text eol=lf
+/tests/sql/059_060_identity_readonly.sql text eol=lf
+/tests/sql/059_rehearsal_fixture.sql text eol=lf
+/tests/sql/059_rehearsal_fixture_assertions.sql text eol=lf

@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
 
 type AvailableEnrollment = {
   class_id: string;
@@ -49,10 +50,12 @@ type ClassOption = {
 
 type Props = {
   onEnrollmentChanged?: () => void;
+  targetClassId?: string;
 };
 
 export default function ClassEnrollmentPanel({
   onEnrollmentChanged,
+  targetClassId,
 }: Props) {
   const supabase = useMemo(
     () => createClient(),
@@ -72,7 +75,7 @@ export default function ClassEnrollmentPanel({
   const [
     selectedClassId,
     setSelectedClassId,
-  ] = useState("");
+  ] = useState(targetClassId ?? "");
 
   const [
     selectedDojoId,
@@ -87,7 +90,7 @@ export default function ClassEnrollmentPanel({
   const [
     showForm,
     setShowForm,
-  ] = useState(false);
+  ] = useState(Boolean(targetClassId));
 
   const [
     loading,
@@ -162,10 +165,7 @@ export default function ClassEnrollmentPanel({
       return;
     }
 
-    setAvailable(
-      (availableResult.data ??
-        []) as AvailableEnrollment[]
-    );
+    setAvailable(((availableResult.data ?? []) as AvailableEnrollment[]).filter(row => !targetClassId || row.class_id === targetClassId));
 
     setRequests(
       (requestResult.data ??
@@ -173,7 +173,7 @@ export default function ClassEnrollmentPanel({
     );
 
     setLoading(false);
-  }, [supabase]);
+  }, [supabase, targetClassId]);
 
   useEffect(() => {
     void loadEnrollmentData();
@@ -516,6 +516,7 @@ export default function ClassEnrollmentPanel({
 
   return (
     <section className="mt-8 rounded-2xl border border-sky-900 bg-sky-950/10 p-6">
+      {!targetClassId && process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" && <Link href="/class-enrollment" className="mb-4 inline-flex min-h-11 items-center text-sky-300 underline">Explore classes, dojos and instructors before enrolling</Link>}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-400">
@@ -535,6 +536,7 @@ export default function ClassEnrollmentPanel({
         </div>
 
         {!showForm &&
+          (process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED !== "true" || Boolean(targetClassId)) &&
           classOptions.length >
             0 && (
             <button

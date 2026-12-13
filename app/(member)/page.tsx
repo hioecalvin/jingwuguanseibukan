@@ -3,6 +3,7 @@ import { isAikidoYudansha } from "@/lib/aikikai";
 
 import MemberIdLink from "@/components/member-id-link";
 import CompactRecord from "@/components/compact-record";
+import CommunityFeedPanel from "@/components/community-feed-panel";
 
 import {
   useEffect,
@@ -127,6 +128,8 @@ type EventItem = {
  * PAGE
  * ============================================================
  */
+
+const memberWallsEnabled = process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true";
 
 export default function HomePage() {
   const supabase =
@@ -321,8 +324,9 @@ export default function HomePage() {
 
           error:
             announcementError,
-        } =
-          await supabase
+        } = memberWallsEnabled
+          ? { data: null, error: null }
+          : await supabase
             .from(
               "announcements"
             )
@@ -1264,6 +1268,7 @@ export default function HomePage() {
        * ANNOUNCEMENTS
        */}
 
+      {memberWallsEnabled ? <CommunityFeedPanel /> : (
       <CompactRecord summary={<>Announcements</>} detail={`${announcements.length} recent announcements`} as="section"
         className="
           mt-10
@@ -1400,6 +1405,8 @@ export default function HomePage() {
           </div>
         )}
       </CompactRecord>
+
+      )}
 
       {/*
        * EVENTS

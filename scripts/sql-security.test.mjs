@@ -322,6 +322,39 @@ test("browser ACL migration is explicit, policy-backed, and covers application R
     "record_repository_video_event",
     "verify_prepared_assessment_certificate",
   ]);
+  // Local wall entry points are feature-disabled designs, not applied migrations.
+  // Pin each reviewed browser API to an explicit authenticated grant; never treat
+  // every new design function as automatically approved browser access.
+  const wallGrants = {
+    community_my_class_timeline: ['get_my_enrolled_classes','get_my_class_timeline'],
+    class_learning_resources: ['get_class_learning_context','get_dictionary_management_classes','get_class_dictionary','save_class_description','save_class_dictionary_entry'],
+    community_wall_instructor_sources: ['get_wall_instructor_appointment_sources'],
+    community_wall_instructor_publication: ['publish_wall_instructor_appointment','get_wall_instructor_publication','revise_wall_instructor_appointment'],
+    community_wall_interactions: ['get_wall_post','set_wall_like','save_wall_comment','delete_wall_comment','revise_wall_event_time','get_wall_comments','get_wall_page'],
+    community_wall_appearance: ['get_member_wall_appearance','save_my_wall_appearance'],
+    community_wall_wallpapers: ['get_my_wallpaper','get_member_wallpaper','set_my_wallpaper'],
+    community_wall_member_reader: ['get_member_wall_by_js_id'],
+    community_wall_publication: ['publish_wall_post'],
+    community_wall_post_media: ['get_wall_photo_path'],
+    community_wall_publishing_context: ['get_wall_publishing_context','get_wall_tag_candidates'],
+    community_wall_preferences: ['get_my_wall_preferences','save_my_wall_preferences'],
+    community_wall_email_preferences: ['get_my_wall_email_preference','save_my_wall_email_preference'],
+    community_home_feed: ['get_community_home_feed'],
+      community_shared_dojo_walls: ['get_dojo_wall_page'],
+      community_wall_photo_reservations: ['reserve_wall_photo_upload'],
+    community_wall_media_budgets: ['reserve_wallpaper_upload'],
+    community_wall_dojo_anniversary_admin: ['get_dojo_anniversary_details','save_dojo_anniversary_details'],
+  };
+  for (const [file, names] of Object.entries(wallGrants)) {
+    const design = fs.readFileSync(`supabase/design/${file}.sql`, 'utf8');
+    const grants = [...design.matchAll(/grant execute on function ([^;]+) to authenticated\s*;/gi)].map(match => match[1]).join('\n');
+    const revokes = [...design.matchAll(/revoke all on function ([^;]+)\s+from public,anon,(?:authenticated,)?service_role\s*;/gi)].map(match => match[1]).join('\n');
+    for (const name of names) {
+      assert.ok(grants.includes(`public.${name}(`), `Missing reviewed wall grant: ${name}`);
+      assert.ok(revokes.includes(`public.${name}(`), `Missing wall default revocation: ${name}`);
+      laterAllowedNames.add(name);
+    }
+  }
   const roots = ["app", "components", "lib"];
   const referenced = new Set();
 

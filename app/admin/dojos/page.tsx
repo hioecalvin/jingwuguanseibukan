@@ -6,6 +6,7 @@ import MemberIdLink from "@/components/member-id-link";
 import { dojoGroupKey, dojoGroupName } from "@/lib/dojo-groups";
 import DojoMartialArts from "@/components/dojo-martial-arts";
 import SharedDojoContactDetails from "@/components/shared-dojo-contact-details";
+import DojoAnniversaryEditor from "@/components/dojo-anniversary-editor";
 import CompactRecord from "@/components/compact-record";
 import DojoLogo from "@/components/dojo-logo";
 import DojoContactDetails from "@/components/dojo-contact-details";
@@ -1660,6 +1661,11 @@ export default function DojoManagementPage() {
 
 
   const groupedDojos = new Map<string, { name: string; rows: DojoRecord[] }>();
+  const anniversaryScopes = new Map<string, string[]>();
+  for (const dojo of dojos) {
+    const key = dojoGroupKey({dojo_id:dojo.id, dojo_name:dojo.name, class_name:dojo.classes?.name ?? ""});
+    anniversaryScopes.set(key, [...(anniversaryScopes.get(key) ?? []), dojo.id]);
+  }
   for (const dojo of filteredDojos) {
     const contact = { dojo_id: dojo.id, dojo_name: dojo.name, class_name: dojo.classes?.name ?? "" };
     const key = dojoGroupKey(contact);
@@ -2575,6 +2581,8 @@ export default function DojoManagementPage() {
             {key.startsWith("location-")
               ? <SharedDojoContactDetails dojoId={group.rows[0].id} />
               : <DojoContactDetails dojoId={group.rows[0].id} />}
+            {isSuperAdmin && process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" &&
+              <DojoAnniversaryEditor key={(anniversaryScopes.get(key) ?? []).sort().join(',')} dojoIds={anniversaryScopes.get(key) ?? []} />}
             {group.rows.map(
             (
               dojo
