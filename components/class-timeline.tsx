@@ -1,4 +1,5 @@
 "use client";
+import {ActivityHeading,ActivityTime,ActivityUpdates,activityVersion} from "@/components/wall-activity";
 import Link from "next/link";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
@@ -21,9 +22,12 @@ function RecordCard({item}:{item:Exclude<ClassTimelineItem,{kind:"wall"}>}) {
  const label = item.kind==="enrollment"?"Enrollment":item.kind==="announcement"?"Announcement":
   item.state==="past"?"Past event":item.state==="ongoing"?"In progress":"Upcoming event";
  return <article aria-label={item.title} className="rounded-xl border border-white/10 bg-neutral-900 p-3 [overflow-wrap:anywhere] sm:p-4">
-  <p className="text-xs font-medium text-sky-300">{label}{item.kind==="event"&&item.art?" · "+item.art:""}</p>
+  <ActivityHeading type={item.kind}>
+  <p className={item.state==="ongoing"?"text-xs font-semibold text-emerald-300":"text-xs font-medium text-sky-300"}>{item.state==="ongoing"&&<span aria-hidden className="mr-2 inline-block size-2 rounded-full bg-emerald-400"/>}{label}{item.kind==="event"&&item.art?" · "+item.art:""}</p>
   <h3 className="mt-1 font-semibold">{item.title}</h3>
+  {item.kind==="announcement"&&<ActivityTime value={item.sort_key+"+07:00"}/>}
   {item.event_time&&<p className="mt-1 text-sm text-neutral-300">{item.event_time.slice(0,5)} WIB</p>}
+  </ActivityHeading>
   {item.description&&<p className="mt-1 whitespace-pre-wrap text-sm text-neutral-300">{item.description}</p>}
   {item.location&&<p className="mt-2 text-xs text-neutral-400">{item.location}</p>}
  </article>;
@@ -102,6 +106,8 @@ export function WallTimeline({classId,dojoId,onWallName}:Scope){
   </div>
   {error&&<div><p role="alert">{error}</p>{!page&&<button className="min-h-11 underline" onClick={()=>setRetry(n=>n+1)}>Retry timeline</button>}</div>}
   {!page&&!error&&<p role="status">Loading timeline…</p>}
+  {page&&<ActivityUpdates scope={(dojoId??classId)+filter} current={activityVersion(page.items)} busy={busy}
+    read={async()=>activityVersion((await fetchPage(null)).items)} refresh={()=>setRetry(n=>n+1)}/>}
   {page&&page.items.length===0&&<p className="text-sm text-neutral-400">{empty[filter]}</p>}
   {page&&<ol>{page.items.map((item,index)=>{
    const stamp=item.sort_key.slice(0,10),date=new Date(stamp+"T00:00:00Z");

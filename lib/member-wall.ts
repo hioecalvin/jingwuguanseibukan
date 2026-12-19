@@ -2,6 +2,7 @@ import {parseWallAppearance,type WallAppearance} from "./wall-appearance";
 export type WallPost = {
   id: string; title: string; description: string; event_date: string; event_time: string | null;
   event_timezone: string; historical: boolean; like_count: number; comment_count: number; liked: boolean;
+  recorded_at?: string; revision?: number;
   can_comment: boolean; can_moderate: boolean;
   photos: number[];
   tagged_members: {member_id: string; name: string}[];
@@ -24,6 +25,8 @@ export function parseWallPost(value:unknown):WallPost{
  if(!Array.isArray(photos)||photos.length>6||photos.some(n=>!Number.isInteger(n)||n<1||n>6)||new Set(photos).size!==photos.length)throw new Error("Invalid wall photos");
  return {id,title:text(p.title,10000),description:text(p.description,100000),event_date,event_time:p.event_time===null?null:text(p.event_time,20),
   event_timezone:text(p.event_timezone,60),historical:bool(p.historical),like_count:count(p.like_count),comment_count:count(p.comment_count),liked:bool(p.liked),
+  ...(p.recorded_at==null?{}:{recorded_at:text(p.recorded_at,60)}),
+  ...(p.revision==null?{}:{revision:count(p.revision)}),
   can_comment:bool(p.can_comment),can_moderate:bool(p.can_moderate),
   photos:[...photos],
   tagged_members:p.tagged_members.map(value=>{const tag=object(value);return {member_id:text(tag.member_id,40),name:text(tag.name,1000)};})};

@@ -45,7 +45,7 @@ export default function MemberWallWallpaper({ memberId, initial, canEdit, upload
     finally { sending.current = false; setBusy(false); }
   }
   return <section aria-label="Wall wallpaper" className="mb-4 min-w-0">
-    <div className="h-44 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-slate-800 to-neutral-950 sm:h-60">
+    <div hidden={!photo} className="h-44 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-slate-800 to-neutral-950 sm:h-60">
       {/* Authenticated same-origin route or owner-local preview only; never a public Storage URL. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {photo && <img key={photo} src={photo} alt="" className="h-full w-full object-cover" />}

@@ -1,4 +1,5 @@
 "use client";
+import {ActivityUpdates,activityVersion} from "@/components/wall-activity";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {appendWallPosts,parseMemberWall,parseWallPost,type MemberWall} from "@/lib/member-wall";
@@ -52,8 +53,24 @@ export default function MemberWallPanel({memberId}:{memberId:string}){
   if(result.error||!result.data)throw new Error("Unable to save");return parseWallAppearance(result.data);
  }}>
   <MemberWallWallpaper memberId={wall.member_id} initial={wall.wallpaper} canEdit={wall.can_edit}/>
-  <h2 className="text-lg font-semibold">{wall.name}’s wall</h2>
-  <p className="mt-1 text-sm opacity-80">Shared events and updates visible to you.</p>
+  <header className="mb-3 flex items-center gap-3">
+   <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full border border-current/20 bg-current/10 text-base font-bold">
+    {wall.name.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join("").toUpperCase()}
+   </span>
+   <div className="min-w-0">
+   <h2 className="text-lg font-semibold [overflow-wrap:anywhere]">{wall.name}’s wall</h2>
+  <p className="text-sm opacity-80">{wall.can_edit?"Events and posts you’re tagged in.":"Shared events and updates visible to you."}</p>
+   </div>
+  </header>
+  <ActivityUpdates scope={memberId} busy={moreBusy} current={activityVersion(wall.posts)} refresh={()=>setRefresh(n=>n+1)}
+   read={async()=>{
+    const result=await client.rpc("get_member_wall_by_js_id",{target_js_id:memberId,page_size:25});
+    if(result.error)throw Error("Unavailable");
+    if(!result.data){setWall(null);setUnavailable(true);return "";}
+    const next=parseMemberWall(result.data);
+    if(next.member_id!==wall.member_id)throw Error("Wrong wall");
+    return activityVersion(next.posts);
+   }}/>
   <div className="mt-4 space-y-3">{wall.posts.map(post=><WallPostCard key={post.id} post={post} onLike={async desired=>{
    const result=await client.rpc("set_wall_like",{target_post:post.id,liked:desired});
    if(result.error||!result.data)throw new Error("Unable to update");
@@ -66,7 +83,10 @@ export default function MemberWallPanel({memberId}:{memberId:string}){
    const updated=parseWallPost(result.data);if(updated.id!==post.id)throw new Error("Wrong post");
    setWall(current=>current?{...current,posts:current.posts.map(item=>item.id===post.id?updated:item)}:current);
   }}/>)}</div>
-  {!wall.posts.length&&<p className="mt-4 text-sm">No wall posts are available yet.</p>}
+  {!wall.posts.length&&<div className="mt-4 rounded-xl border border-current/20 p-5 text-center text-sm">
+   <p>No wall posts are available yet.</p>
+   {wall.can_edit&&<p className="mt-1 opacity-80">When an admin tags you in a shared post, it will appear here.</p>}
+  </div>}
   {error&&<p role="alert" className="mt-3 text-sm">{error}</p>}
   {wall.next_cursor&&<button type="button" disabled={moreBusy} className="mt-4 rounded border px-3 py-2 text-sm" onClick={()=>void more()}>{moreBusy?"Loading…":"Load more posts"}</button>}
  </MemberWallAppearance>;

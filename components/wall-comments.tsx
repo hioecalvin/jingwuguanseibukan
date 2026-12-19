@@ -1,4 +1,5 @@
 "use client";
+import {ActivityTime} from "@/components/wall-activity";
 import {useId,useMemo,useRef,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {parseWallComments,type WallComment,type WallCommentPage} from "@/lib/member-wall";
@@ -41,13 +42,13 @@ export default function WallComments({postId,count,canComment,canModerate,onChan
    if(result.error||!result.data)throw new Error("Stale comment");setEditing(null);await load();await onChanged();
   });
  }
- return <div className="mt-3">
-  <button type="button" aria-expanded={open} aria-controls={label} className="rounded border px-3 py-2 text-sm" disabled={busy} onClick={()=>{setOpen(!open);if(!open&&!page)void perform(()=>load());}}>{count} {count===1?"comment":"comments"}</button>
-  {open&&<section id={label} aria-label="Post comments" className="mt-3 space-y-3">
+ return <div className="contents">
+  <button type="button" aria-expanded={open} aria-controls={label} className="min-h-11 rounded-lg text-sm font-medium hover:bg-current/10 aria-expanded:bg-current/10" disabled={busy} onClick={()=>{setOpen(!open);if(!open&&!page)void perform(()=>load());}}>{count} {count===1?"comment":"comments"}</button>
+  {open&&<section id={label} aria-label="Post comments" className="col-span-2 mt-2 min-w-0 space-y-3">
    <button type="button" disabled={busy} className="text-xs underline" onClick={()=>void perform(async()=>{setEditing(null);await load();await onChanged();})}>Reload comments</button>
    {busy&&<p role="status" className="text-xs">Updating comments…</p>}
    {page?.comments.map(comment=><div key={comment.id} className="rounded border border-white/15 p-3" aria-label={`Comment by ${comment.author_name}`}>
-    <div className="text-xs">{comment.author_member_id?<MemberIdLink memberId={comment.author_member_id}>{comment.author_name}</MemberIdLink>:comment.author_name}</div>
+    <div className="text-xs">{comment.author_member_id?<MemberIdLink memberId={comment.author_member_id}>{comment.author_name}</MemberIdLink>:comment.author_name} · <ActivityTime value={comment.created_at}/></div>
     {editing?.id===comment.id?<form onSubmit={saveEdit} className="mt-2 space-y-2">
      <label className="block text-xs" htmlFor={`${label}-edit`}>Edit comment</label>
      <textarea id={`${label}-edit`} disabled={busy} required maxLength={2000} value={editBody} onChange={e=>setEditBody(e.target.value)} className="w-full rounded border bg-neutral-950 p-2 text-sm text-white"/>

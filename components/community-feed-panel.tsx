@@ -1,4 +1,5 @@
 "use client";
+import {ActivityHeading,ActivityTime,ActivityUpdates,activityVersion} from "@/components/wall-activity";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {appendFeedItems,parseCommunityFeed,type FeedCursor,type FeedPage} from "@/lib/community-feed";
@@ -49,8 +50,11 @@ export default function CommunityFeedPanel({dojoId,onWallName}:{dojoId?:string;o
   <h2 className="text-lg font-semibold">{page?.wall_name?`${page.wall_name} wall`:title}</h2>
   <p className="text-sm text-neutral-400">{dojoId?(page?.wall_name?"One shared wall across these dojos and classes. Posts visible to you appear once.":"Events and updates for this class at this dojo."):"Announcements and shared events visible to you."}</p>
   {loading&&<p role="status">Loading posts…</p>}
+  {!loading&&page&&<ActivityUpdates scope={dojoId??"home"} current={activityVersion(page.items)} busy={moreBusy}
+   read={async()=>activityVersion((await fetchPage(null)).items)} refresh={()=>setReload(n=>n+1)}/>}
   {!loading&&page?.items.map(item=>item.kind==="wall"?<WallPostCard key={item.id} post={item.post} onLike={desired=>updatePost(item.id,desired)} onRefresh={()=>updatePost(item.id)}/>:<article key={item.id} aria-label={item.title} className="rounded-xl border border-white/20 p-3">
-   <h3 className="font-semibold">{item.title}</h3><p className="mt-1 text-xs text-neutral-400">{new Date(item.created_at).toLocaleDateString("en-GB",{timeZone:"Asia/Jakarta"})} · Announcement</p><p className="mt-3 whitespace-pre-wrap break-words text-sm">{item.description}</p>
+   <ActivityHeading type="announcement"><p className="text-xs font-semibold text-violet-300">Announcement</p>
+    <h3 className="font-semibold">{item.title}</h3><ActivityTime value={item.created_at}/></ActivityHeading><p className="mt-3 whitespace-pre-wrap break-words text-sm">{item.description}</p>
   </article>)}
   {!loading&&page&&!page.items.length&&<p>No posts are available yet.</p>}
   {error&&<div><p role="alert">{error}</p>{!page&&<button type="button" className="mt-2 rounded border px-3 py-2" onClick={()=>setReload(value=>value+1)}>Retry posts</button>}</div>}
