@@ -79,12 +79,55 @@ test('dojo directory keeps both schedule cards but renders their common wall onl
  await expect(page.getByRole('heading',{name:'Zhongxin',exact:true})).toBeVisible();
  await expect(page.getByRole('link',{name:'Aikido',exact:true})).toHaveAttribute('href',/dojo=.*101&class=.*201/);
  await expect(page.getByRole('link',{name:'Taijiquan',exact:true})).toHaveAttribute('href',/dojo=.*103&class=.*203/);
+ await expect(page.getByRole('region',{name:'Dojo wall',exact:true})).toHaveCount(0);
+ await page.getByRole('tablist',{name:'Chushin',exact:true}).getByRole('tab',{name:'Wall'}).click();
  await expect(page.getByRole('region',{name:'Dojo wall',exact:true})).toHaveCount(1);
  await expect(page.getByRole('heading',{name:'Chushin / Zhongxin wall',exact:true})).toBeVisible();
  await expect(page.getByRole('article',{name:'Shared event 401',exact:true})).toHaveCount(1);
  await page.getByRole('searchbox',{name:'Search dojos'}).fill('Zhongxin');
  await expect(page.getByRole('heading',{name:'Chushin',exact:true})).toHaveCount(0);
+ await page.getByRole('tablist',{name:'Zhongxin',exact:true}).getByRole('tab',{name:'Wall'}).click();
  await expect(page.getByRole('heading',{name:'Chushin / Zhongxin wall',exact:true})).toBeVisible();
+ await expect(page.getByRole('article',{name:'Shared event 401',exact:true})).toHaveCount(1);
+ await expect(page).toHaveURL(/103#wall$/);
+ await page.reload();
+ await expect(page.getByRole('tab',{name:'Wall',selected:true})).toBeVisible();
+ await page.getByRole('tab',{name:'Overview'}).click();
+ await expect(page.getByRole('link',{name:'Taijiquan',exact:true})).toBeVisible();
+ await page.goBack();
+ await expect(page.getByRole('heading',{name:'Chushin / Zhongxin wall',exact:true})).toBeVisible();
+ await page.goForward();
+ await expect(page.getByRole('tab',{name:'Overview',selected:true})).toBeVisible();
+ await page.getByRole('button',{name:'Show all dojos'}).click();
+ await expect(page.getByRole('tab',{name:'Overview',selected:true})).toHaveCount(2);
+});
+
+test('dojo members use matching class and location together and link one profile per member',async({page},testInfo)=>{
+ await page.goto(`${NAV_ORIGIN}/community-feed?shared-dojo&directory`);
+ const tabs=page.getByRole('tablist',{name:'Chushin',exact:true});
+ await tabs.getByRole('tab',{name:'Overview'}).focus();
+ await page.keyboard.press('End');
+ await page.keyboard.press('Enter');
+ const people=page.getByRole('region',{name:'Dojo members'});
+ await expect(people.getByRole('listitem')).toHaveCount(2);
+ const first=people.getByRole('listitem').first();
+ await expect(first.getByRole('link',{name:'View member profile JS-DEMO-01'})).toHaveAttribute('href','/members/JS-DEMO-01');
+ await expect(first).toContainText('Aikido · 2nd Kyu');
+ await expect(first).toContainText('Karate · 3rd Kyu');
+ await expect(people).not.toContainText('Taijiquan');
+ await expect(people).not.toContainText('Other Example');
+ await page.screenshot({path:testInfo.outputPath('dojo-members.png'),fullPage:true});
+ await people.getByRole('searchbox').fill('jsdemo02');
+ await expect(people.getByRole('listitem')).toHaveCount(1);
+ await expect(people).toContainText('Blair Example');
+ await page.goto(`${NAV_ORIGIN}/community-feed?shared-dojo&directory&fail&dojo=00000000-0000-4000-8000-000000000103#members`);
+ await expect(page.getByRole('alert')).toContainText('Members could not be loaded');
+ await page.evaluate(()=>{window.__communityFeedFixture.fail=false;});
+ await page.getByRole('button',{name:'Try again'}).click();
+ await expect(people.getByRole('listitem')).toHaveCount(1);
+ await expect(people).toContainText('Taijiquan · Chuyi');
+ await expect(people).not.toContainText('Aikido');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
 test('Home drops newly historical content after refresh while dojo history remains available',async({page})=>{

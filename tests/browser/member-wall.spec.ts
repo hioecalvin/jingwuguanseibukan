@@ -2,6 +2,45 @@ import {test,expect} from './fixtures';
 import {NAV_ORIGIN} from '../../scripts/browser-smoke-config.mjs';
 import sharp from 'sharp';
 
+test('private milestones show only verified dates, newest first, and never load for visitors',async({page})=>{
+ await page.goto(`${NAV_ORIGIN}/member-wall`);
+ await page.getByText('My milestones',{exact:false}).click();
+ const list=page.getByRole('list',{name:'My milestones'});
+ await expect(list.getByRole('listitem')).toHaveCount(3);
+ await expect(list.getByRole('listitem').first()).toContainText('Aikido · 3rd Kyu');
+ await expect(list.getByRole('listitem').last()).toContainText('Joined Aikido');
+ expect(await list.locator('time').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('datetime')))).toEqual(['2024-05-15','2021-10-04','2010-05-02']);
+ await expect(list).not.toContainText('Current location');
+ await page.goto(`${NAV_ORIGIN}/member-wall?wrong-owner`);
+ await page.getByText('My milestones',{exact:false}).click();
+ await expect(page.getByRole('alert')).toContainText('Milestones are unavailable');
+ expect(await page.evaluate(()=>window.__memberWallFixture.calls.some(c=>c.name==='get_membership_current_rank_date'))).toBe(false);
+ await page.goto(`${NAV_ORIGIN}/member-wall?visitor`);
+ await expect(page.getByRole('article')).toHaveCount(1);
+ await expect(page.getByText('My milestones',{exact:false})).toHaveCount(0);
+ expect(await page.evaluate(()=>window.__memberWallFixture.calls.some(c=>c.name==='get_member_profile_by_js_id'))).toBe(false);
+});
+
+test('wall photos open in a keyboard accessible viewer and retain private photo positions',async({page})=>{
+ const photo=await sharp({create:{width:600,height:400,channels:3,background:'blue'}}).jpeg().toBuffer();
+ await page.route('**/api/community/wall-photos?**',route=>route.fulfill({status:200,contentType:'image/jpeg',body:photo}));
+ await page.goto(`${NAV_ORIGIN}/member-wall`);
+ await page.evaluate(()=>{window.__memberWallFixture.posts[0].photos=[2,5];});
+ await page.getByRole('button',{name:'Like · 0',exact:true}).click();
+ await page.getByRole('button',{name:'Open photo 1 of 2'}).click();
+ const modal=page.getByRole('dialog');
+ await expect(modal.getByRole('img')).toHaveAttribute('src',/photo=2$/);
+ await page.keyboard.press('ArrowRight');
+ await expect(modal.getByRole('img')).toHaveAttribute('src',/photo=5$/);
+ await modal.getByRole('button',{name:'Next'}).click();
+ await expect(modal).toContainText('Photo 1 of 2');
+ await page.keyboard.press('Escape');
+ await expect(modal).not.toBeVisible();
+ await page.getByRole('button',{name:'Open photo 2 of 2'}).click();
+ await modal.getByRole('button',{name:'Close'}).click();
+ await expect(modal).not.toBeVisible();
+});
+
 test('post photos use only the private same-origin post reader and disappear with retracted content',async({page})=>{
  const photo=await sharp({create:{width:600,height:400,channels:3,background:'blue'}}).jpeg().toBuffer();
  const requests:string[]=[];

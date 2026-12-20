@@ -35,6 +35,15 @@ const client={rpc:async(name:string,args:Record<string,unknown>)=>{
   return {error:null,data:{member_id:String(args.target_js_id),name:'Ari Sample',can_edit:!state.other,appearance:state.appearance,wallpaper:{version:0,has_photo:false},
    posts:second?state.posts:[state.posts[0]],next_cursor:second?null:{event_date:'2020-06-07',id:id(401)}}};
  }
+ if(name==='get_member_profile_by_js_id')return {error:null,data:{
+  member_id:args.target_js_id,is_self:!state.other&&!location.search.includes('wrong-owner'),
+  enrollments:[
+   {class_name:'Aikido',joined_date:'2010-05-02',membership_id:id(90),rank_name:'3rd Kyu',home_dojo:'Current location'},
+   {class_name:'Karate',joined_date:'2021-10-04',membership_id:null,rank_name:null},
+   {class_name:'Undated',joined_date:null},{class_name:'Future',joined_date:'2999-01-01'},
+   {class_name:'Unknown',joined_date:'0000-01-01'},{class_name:'Invalid',joined_date:'2023-02-29'}
+  ]}};
+ if(name==='get_membership_current_rank_date'&&args.target_membership_id===id(90))return {data:'2024-05-15',error:null};
  if(name==='save_my_wall_appearance'){
   if(state.other||args.expected_version!==state.appearance.version)return {data:null,error:{message:'Denied'}};
   state.appearance={theme:String(args.chosen_theme),background:String(args.chosen_background),version:state.appearance.version+1};return {data:state.appearance,error:null};

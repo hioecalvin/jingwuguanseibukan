@@ -6,6 +6,7 @@ import {appendWallPosts,parseMemberWall,parseWallPost,type MemberWall} from "@/l
 import {parseWallAppearance} from "@/lib/wall-appearance";
 import MemberWallAppearance from "@/components/member-wall-appearance";
 import MemberWallWallpaper from "@/components/member-wall-wallpaper";
+import MemberWallMilestones from "@/components/member-wall-milestones";
 import WallPostCard from "@/components/wall-post-card";
 
 
@@ -62,6 +63,7 @@ export default function MemberWallPanel({memberId}:{memberId:string}){
   <p className="text-sm opacity-80">{wall.can_edit?"Events and posts you’re tagged in.":"Shared events and updates visible to you."}</p>
    </div>
   </header>
+  {wall.can_edit && wall.member_id===memberId && <MemberWallMilestones memberId={wall.member_id}/>}
   <ActivityUpdates scope={memberId} busy={moreBusy} current={activityVersion(wall.posts)} refresh={()=>setRefresh(n=>n+1)}
    read={async()=>{
     const result=await client.rpc("get_member_wall_by_js_id",{target_js_id:memberId,page_size:25});

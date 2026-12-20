@@ -12,6 +12,16 @@ const announcement={kind:'announcement',id:id(500),sort_key:sort,title:'School n
 const wall=(index:number)=>({kind:'wall',id:memberState.posts[index].id,sort_key:sort,post:{...memberState.posts[index]}});
 const client={rpc:async(name:string,args:Record<string,unknown>={})=>{
  state.calls.push({name,args});
+ if(name==='get_my_member_directory_v3')return state.fail ? {data:null,error:{message:'Unavailable'}} : {data:[
+  {member_id:'JS-DEMO-02',full_name:'Blair Example',enrollments:[{class_name:'Karate',home_dojo:'Chushin Dojo',current_rank:null}]},
+  {member_id:'JS-DEMO-01',full_name:'Alex Example',enrollments:[
+   {class_name:'Aikido',home_dojo:'Chushin',current_rank:'2nd Kyu'},
+   {class_name:'Karate',home_dojo:'Chushin Dojo',current_rank:'3rd Kyu'},
+   {class_name:'Taijiquan',home_dojo:'Zhongxin',current_rank:'Chuyi'}]},
+  {member_id:'JS-DEMO-03',full_name:'Other Example',enrollments:[
+   {class_name:'Karate',home_dojo:'Chushin',current_rank:'4th Kyu'},
+   {class_name:'Aikido',home_dojo:'Other',current_rank:'5th Kyu'}]}
+ ],error:null};
  if(name==='get_dojo_contact_details')return {data:[['Chushin','Aikido'],['Chushin Dojo','Karate'],['Zhongxin','Taijiquan'],['Zhongxin','Xingyiquan'],['Zhongxin','Kungfu Kids']].map(([dojo_name,class_name],index)=>({dojo_id:id(101+index),class_id:id(201+index),dojo_name,class_name,active:true,can_manage:false,version:0,contact_name:null,contact_phone:null,instagram_username:null,address:null,maps_url:null})),error:null};
  if(name==='get_shared_dojo_contact_details')return {data:[{version_token:'fixture',maps_url:null,instagram_username:null,can_manage:false,has_conflicts:false,source_values:[]}],error:null};
  if(name==='get_community_home_feed'){
