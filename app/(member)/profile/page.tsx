@@ -2,7 +2,7 @@
 import { gradingCategoryLabel } from "@/lib/grading-category";
 import { isAikidoYudansha } from "@/lib/aikikai";
 import ProfilePhotoCrop from "@/components/profile-photo-crop";
-import MemberWallPanel from "@/components/member-wall-panel";
+import MemberProfileTabs from "@/components/member-profile-tabs";
 import MemberWallPreferences from "@/components/member-wall-preferences";
 import MemberWallEmailPreferences from "@/components/member-wall-email-preferences";
 import MemberEmergencyContact from "@/components/member-emergency-contact";
@@ -1425,6 +1425,7 @@ export default function ProfilePage() {
         </p>
       </header>
 
+      <MemberProfileTabs enabled={process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true"} memberId={profile?.registration_number}>
       {message && (
         <div
           className={[
@@ -1509,8 +1510,6 @@ export default function ProfilePage() {
 
       {/* PERSONAL DETAILS */}
       {process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" && <><MemberWallPreferences /><MemberWallEmailPreferences /></>}
-      {process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" && profile?.registration_number &&
-        <MemberWallPanel key={profile.registration_number} memberId={profile.registration_number} />}
 
       <section className="mt-6 rounded-2xl border border-neutral-800 bg-neutral-900 p-6">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-400">
@@ -2624,6 +2623,7 @@ export default function ProfilePage() {
             </form>
           </section>
         )}
+      </MemberProfileTabs>
     </main>
   );
 }
