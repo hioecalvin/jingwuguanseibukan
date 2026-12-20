@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import DojoMartialArts from "@/components/dojo-martial-arts";
 import SharedDojoContactDetails from "@/components/shared-dojo-contact-details";
 import DojoProfileCard from "@/components/dojo-profile-card";
@@ -17,12 +17,14 @@ export default function DojosPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const readDojo = () => new URLSearchParams(window.location.search).get("dojo") ?? "";
+    // Initialize the deep link before input is possible. Only navigation clears a search.
+    setSelectedDojo(readDojo());
     function syncLocation() {
-      setSelectedDojo(new URLSearchParams(window.location.search).get("dojo") ?? "");
+      setSelectedDojo(readDojo());
       setSearch("");
     }
-    syncLocation();
     window.addEventListener("popstate", syncLocation);
     window.addEventListener("dojo-view-change", syncLocation);
     return () => {

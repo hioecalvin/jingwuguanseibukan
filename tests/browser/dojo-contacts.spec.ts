@@ -1,6 +1,25 @@
 import { test, expect } from './fixtures';
 import { NAV_ORIGIN } from '../../scripts/browser-smoke-config.mjs';
 
+test('a search entered as soon as the dojo field mounts survives the initial data load', async ({ page }) => {
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const input = document.querySelector<HTMLInputElement>('#dojo-search');
+      if (!input) return;
+      observer.disconnect();
+      // Deliver input at the first opportunity, before a delayed mount effect can reset it.
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(input, 'North Dojo');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(NAV_ORIGIN + '/dojo-contacts');
+  await expect(page.getByRole('heading', { name: 'North Dojo', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Search dojos')).toHaveValue('North Dojo');
+  await expect(page.getByRole('article')).toHaveCount(1);
+});
+
 test('members can search all dojos and open the published contact links', async ({ page }) => {
   await page.goto(NAV_ORIGIN+'/dojo-contacts');
   await page.getByLabel('Search dojos').fill('North Dojo');
