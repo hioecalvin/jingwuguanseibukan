@@ -338,6 +338,7 @@ test("browser ACL migration is explicit, policy-backed, and covers application R
     community_wall_post_media: ['get_wall_photo_path'],
     community_wall_publishing_context: ['get_wall_publishing_context','get_wall_tag_candidates'],
     community_wall_preferences: ['get_my_wall_preferences','save_my_wall_preferences'],
+    community_wall_anniversary_preferences: ['get_my_anniversary_preference','save_my_anniversary_preference'],
     community_wall_email_preferences: ['get_my_wall_email_preference','save_my_wall_email_preference'],
     community_wall_timeline: ['get_wall_timeline'],
     community_home_feed: ['get_community_home_feed'],

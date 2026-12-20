@@ -4,6 +4,7 @@ import { isAikidoYudansha } from "@/lib/aikikai";
 import ProfilePhotoCrop from "@/components/profile-photo-crop";
 import MemberProfileTabs from "@/components/member-profile-tabs";
 import MemberWallPreferences from "@/components/member-wall-preferences";
+import MemberAnniversaryPreference from "@/components/member-anniversary-preference";
 import MemberWallEmailPreferences from "@/components/member-wall-email-preferences";
 import MemberEmergencyContact from "@/components/member-emergency-contact";
 import MemberTrainingSummary from "@/components/member-training-summary";
@@ -1509,7 +1510,7 @@ export default function ProfilePage() {
       </section>
 
       {/* PERSONAL DETAILS */}
-      {process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" && <><MemberWallPreferences /><MemberWallEmailPreferences /></>}
+      {process.env.NEXT_PUBLIC_MEMBER_WALLS_ENABLED === "true" && <><MemberWallPreferences /><MemberAnniversaryPreference /><MemberWallEmailPreferences /></>}
 
       <section className="mt-6 rounded-2xl border border-neutral-800 bg-neutral-900 p-6">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-400">
